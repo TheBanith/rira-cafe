@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waiter — Take Order</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <a href="/" class="back">← Back</a>
+        <h1>Waiter</h1>
+        <button class="logout" onclick="logout()">Logout</button>
+    </header>
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('order')">New Order</div>
+            <div class="tab" onclick="switchTab('live')">Live Orders</div>
+            <div class="tab" onclick="switchTab('tables')">Tables</div>
+            <div class="tab" onclick="switchTab('payments')">Payments</div>
+        </div>
+
+        <div id="liveView" style="display:none;">
+            <div id="liveOrders"></div>
+        </div>
+
+        <div id="paymentsView" style="display:none;">
+            <div id="pendingPayments"></div>
+            <div class="empty" id="noPayments"><div class="icon">💳</div><p>No pending payments</p></div>
+        </div>
+
+        <div id="orderView">
+            <div class="card">
+                <div class="form-group">
+                    <label>Table</label>
+                    <select id="tableNumber" required>
+                        <option value="">Select table...</option>
+                        <optgroup label="Outdoor">
+                            <option value="1-F">1-F (Far)</option>
+                            <option value="1-N">1-N (Near)</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                        </optgroup>
+                        <optgroup label="Indoor">
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                            <option value="8">8</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Notes (optional)</label>
+                    <textarea id="notes" rows="2" placeholder="Special requests..."></textarea>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <input type="text" id="searchInput" placeholder="Search menu..." oninput="filterMenu()">
+            </div>
+
+            <div id="menuContainer"></div>
+
+            <div class="card" id="orderSummary" style="display:none;">
+                <h3 style="margin-bottom:0.75rem;">Order Summary</h3>
+
+                <!-- Syrup options for coffee drinks -->
+                <div id="syrupSection" style="display:none;margin-bottom:1rem;padding:0.75rem;background:var(--cream);border-radius:8px;">
+                    <div style="font-weight:600;margin-bottom:0.5rem;font-size:0.9rem;">Syrup for Coffee Drinks:</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                        <label class="syrup-chip" id="syrup-none"><input type="radio" name="syrup" value="" checked onchange="setSyrup('')"> None</label>
+                        <label class="syrup-chip" id="syrup-vanilla"><input type="radio" name="syrup" value="Vanilla" onchange="setSyrup('Vanilla')"> Vanilla</label>
+                        <label class="syrup-chip" id="syrup-caramel"><input type="radio" name="syrup" value="Caramel" onchange="setSyrup('Caramel')"> Caramel</label>
+                        <label class="syrup-chip" id="syrup-chocolate"><input type="radio" name="syrup" value="Chocolate" onchange="setSyrup('Chocolate')"> Chocolate</label>
+                        <label class="syrup-chip" id="syrup-hazelnut"><input type="radio" name="syrup" value="Hazelnut" onchange="setSyrup('Hazelnut')"> Hazelnut</label>
+                    </div>
+                </div>
+
+                <ul id="summaryItems" style="list-style:none;"></ul>
+                <div class="order-total" id="orderTotalDisplay"></div>
+                <button class="btn btn-primary" style="width:100%;margin-top:1rem;" onclick="submitOrder()">
+                    Send Order
+                </button>
+            </div>
+        </div>
+
+        <div id="tablesView" style="display:none;">
+            <div id="tablesGrid"></div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+    <script>
+        let menu = [];
+        let cart = {};
+        let selectedSyrup = '';
+        let currentTab = 'order';
+
+        const COFFEE_SUBCATS = ['Coffee & Hot Drinks', 'Tea & Herbal Tea'];
+
+        const loadTables = renderTables('tablesGrid', {
+            showDelete: true,
+            canClose: true,
+            onDelete: async (orderId) => {
+                if (!confirm('Cancel this order?')) return;
+                await API.del(`/api/orders/${orderId}`);
+                loadTables();
+            }
+        });
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('orderView').style.display = tab === 'order' ? 'block' : 'none';
+            document.getElementById('liveView').style.display = tab === 'live' ? 'block' : 'none';
+            document.getElementById('tablesView').style.display = tab === 'tables' ? 'block' : 'none';
+            document.getElementById('paymentsView').style.display = tab === 'payments' ? 'block' : 'none';
+            if (tab === 'live') loadLiveOrders();
+            if (tab === 'tables') loadTables();
+            if (tab === 'payments') loadPayments();
+        }
+
+        const ALL_TABLES = ['1-F','1-N','2','3','4','5','6','7','8','TAKEAWAY'];
+
+        function tableSelectHTML(currentTable, orderId) {
+            let html = '<select onchange="changeTable(' + orderId + ', this.value)" style="padding:4px 8px;border-radius:6px;border:1px solid #D7CCC8;font-size:0.85rem;background:white;">';
+            for (const t of ALL_TABLES) {
+                html += '<option value="' + t + '"' + (t === currentTable ? ' selected' : '') + '>' + t + '</option>';
+            }
+            html += '</select>';
+            return html;
+        }
+
+        async function changeTable(orderId, newTable) {
+            await API.patch('/api/orders/' + orderId + '/table', { table_number: newTable });
+            loadLiveOrders();
+        }
+
+        async function loadLiveOrders() {
+            const orders = await API.get('/api/orders');
+            const el = document.getElementById('liveOrders');
+            if (orders.length === 0) { el.innerHTML = '<div class="empty"><div class="icon">📋</div><p>No active orders</p></div>'; return; }
+            el.innerHTML = orders.map(o => {
+                const isTakeaway = o.table_number === 'TAKEAWAY' || o.table_number === 'online';
+                return '<div class="order-card" style="border-left: 3px solid ' + (o.status === 'pending' ? 'var(--yellow)' : o.status === 'in_progress' ? 'var(--blue)' : 'var(--green)') + ';"' +
+                    '<div class="order-header">' +
+                    '<span class="order-table">' + (isTakeaway ? '🛍️ Takeaway' : 'Table ' + o.table_number) + '</span>' +
+                    '<span style="font-size:0.75rem;color:var(--gray);">#' + o.id + '</span>' +
+                    statusBadge(o.status) +
+                    '</div>' +
+                    '<div class="order-items">' +
+                    o.items.map(function(i) { return '<li><span>' + i.name + ' x' + i.quantity + '</span><span>' + formatCurrency(i.price * i.quantity) + '</span></li>'; }).join('') +
+                    '</div>' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.5rem;flex-wrap:wrap;gap:0.5rem;">' +
+                    '<div style="font-size:0.85rem;color:var(--brown-light);">' + (o.notes ? 'Note: ' + o.notes : '') + '</div>' +
+                    '<div style="display:flex;align-items:center;gap:0.5rem;">' +
+                    '<span style="font-size:0.75rem;color:var(--gray);">Move to:</span>' +
+                    tableSelectHTML(o.table_number, o.id) +
+                    '<button class="btn btn-gray btn-sm" onclick="openEditOrder(' + o.id + ')">✏️ Edit</button>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div style="color:var(--gray);font-size:0.8rem;margin-top:0.25rem;">' + formatTime(o.created_at) + '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        async function loadPayments() {
+            const orders = await API.get('/api/orders/pending-verification');
+            const el = document.getElementById('pendingPayments');
+            const empty = document.getElementById('noPayments');
+            if (orders.length === 0) { el.innerHTML = ''; empty.style.display = 'block'; return; }
+            empty.style.display = 'none';
+            el.innerHTML = orders.map(o => {
+                const cardMatch = o.notes ? o.notes.match(/Card: ([^\|]+)/) : null;
+                const cardInfo = cardMatch ? cardMatch[1] : 'N/A';
+                return `
+                <div class="order-card" style="border-left-color:var(--blue);">
+                    <div class="order-header">
+                        <span class="order-table">${o.table_number === 'TAKEAWAY' ? 'Takeaway' : 'Table ' + o.table_number}</span>
+                        <span class="badge badge-in_progress">Awaiting Verification</span>
+                    </div>
+                    <div class="order-items">
+                        ${o.items.map(i => `<li><span>${i.name} x${i.quantity}</span><span>${formatCurrency(i.price * i.quantity)}</span></li>`).join('')}
+                    </div>
+                    <div class="order-total">Total: ${formatCurrency(o.total)}</div>
+                    <div style="background:#FFF3E0;border-radius:8px;padding:0.75rem;margin-top:0.75rem;">
+                        <div style="font-size:0.85rem;color:var(--brown-light);">Card: ${cardInfo}</div>
+                        <a href="/api/receipt/${o.id}" target="_blank" style="color:var(--blue);font-size:0.85rem;display:inline-block;margin-top:0.5rem;">View Receipt</a>
+                    </div>
+                    <div class="order-actions">
+                        <button class="btn btn-success btn-sm" onclick="verifyPayment(${o.id}, true)">Confirm</button>
+                        <button class="btn btn-danger-outline btn-sm" onclick="verifyPayment(${o.id}, false)">Reject</button>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        async function verifyPayment(id, confirmed) {
+            if (confirmed) {
+                if (!confirm('Confirm this payment?')) return;
+            } else {
+                if (!confirm('Reject this payment?')) return;
+            }
+            await API.post(`/api/orders/${id}/verify-payment`, { confirmed });
+            loadPayments();
+        }
+
+        async function init() {
+            menu = await API.get('/api/menu');
+            renderMenu();
+        }
+
+        function hasCoffeeInCart() {
+            return Object.keys(cart).some(id => {
+                const item = menu.find(m => m.id == id);
+                return item && COFFEE_SUBCATS.includes(item.subcategory);
+            });
+        }
+
+        function setSyrup(syrup) {
+            selectedSyrup = syrup;
+            document.querySelectorAll('.syrup-chip').forEach(c => c.classList.remove('selected'));
+            if (syrup) {
+                document.getElementById('syrup-' + syrup.toLowerCase()).classList.add('selected');
+            } else {
+                document.getElementById('syrup-none').classList.add('selected');
+            }
+            renderSummary();
+        }
+
+        function renderMenu() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const container = document.getElementById('menuContainer');
+            const drinks = menu.filter(i => i.category === 'drink');
+            const food = menu.filter(i => i.category === 'food');
+            let html = '';
+
+            html += '<div class="category-title">☕ Drinks</div>';
+            const drinkSubcats = [...new Set(drinks.map(i => i.subcategory))];
+            for (const sub of drinkSubcats) {
+                const items = drinks.filter(i => i.subcategory === sub && (search === '' || i.name.toLowerCase().includes(search)));
+                if (items.length === 0) continue;
+                html += `<div class="subcategory-title">${sub}</div>`;
+                html += `<div class="menu-grid">${items.map(itemCard).join('')}</div>`;
+            }
+
+            html += '<div class="category-title">🍔 Food</div>';
+            const foodSubcats = [...new Set(food.map(i => i.subcategory))];
+            for (const sub of foodSubcats) {
+                const items = food.filter(i => i.subcategory === sub && (search === '' || i.name.toLowerCase().includes(search)));
+                if (items.length === 0) continue;
+                html += `<div class="subcategory-title">${sub}</div>`;
+                html += `<div class="menu-grid">${items.map(itemCard).join('')}</div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function filterMenu() { renderMenu(); }
+
+        function itemCard(item) {
+            const qty = cart[item.id] || 0;
+            if (qty > 0) {
+                return `
+                    <div class="menu-item selected">
+                        <div class="name">${item.name}</div>
+                        <div class="price">${formatCurrency(item.price)}</div>
+                        <div class="qty-controls">
+                            <button class="qty-btn" onclick="event.stopPropagation();changeQty(${item.id}, -1)">-</button>
+                            <span class="qty-value">${qty}</span>
+                            <button class="qty-btn" onclick="event.stopPropagation();changeQty(${item.id}, 1)">+</button>
+                        </div>
+                    </div>
+                `;
+            }
+            return `
+                <div class="menu-item" onclick="changeQty(${item.id}, 1)">
+                    <div class="name">${item.name}</div>
+                    <div class="price">${formatCurrency(item.price)}</div>
+                </div>
+            `;
+        }
+
+        function changeQty(id, delta) {
+            const current = cart[id] || 0;
+            const newQty = current + delta;
+            if (newQty <= 0) delete cart[id];
+            else cart[id] = Math.min(newQty, 9);
+            renderMenu();
+            renderSummary();
+        }
+
+        function renderSummary() {
+            const summary = document.getElementById('orderSummary');
+            const items = Object.entries(cart);
+            if (items.length === 0) { summary.style.display = 'none'; return; }
+            summary.style.display = 'block';
+
+            // Show/hide syrup section
+            const syrupSection = document.getElementById('syrupSection');
+            if (hasCoffeeInCart()) {
+                syrupSection.style.display = 'block';
+            } else {
+                syrupSection.style.display = 'none';
+                selectedSyrup = '';
+            }
+
+            let total = 0;
+            let html = '';
+            for (const [id, qty] of items) {
+                const item = menu.find(m => m.id == id);
+                if (!item) continue;
+                const sub = item.price * qty;
+                total += sub;
+                const syrupNote = (COFFEE_SUBCATS.includes(item.subcategory) && selectedSyrup) ? ` <span style="color:var(--orange);font-size:0.8rem;">+ ${selectedSyrup}</span>` : '';
+                html += `<li style="display:flex;justify-content:space-between;padding:0.3rem 0;">
+                    <span>${item.name} x${qty}${syrupNote}</span><span>${formatCurrency(sub)}</span></li>`;
+            }
+            document.getElementById('summaryItems').innerHTML = html;
+            document.getElementById('orderTotalDisplay').textContent = 'Total: ' + formatCurrency(total);
+        }
+
+        async function submitOrder() {
+            const table = document.getElementById('tableNumber').value;
+            if (!table) return alert('Please select a table');
+            const items = Object.entries(cart).map(([id, qty]) => ({ menu_item_id: parseInt(id), quantity: qty }));
+            if (items.length === 0) return alert('Please add items to the order');
+            let notes = document.getElementById('notes').value.trim();
+            if (selectedSyrup && hasCoffeeInCart()) {
+                const syrupNote = `Syrup: ${selectedSyrup}`;
+                notes = notes ? `${notes} | ${syrupNote}` : syrupNote;
+            }
+            await API.post('/api/orders', { table_number: table, notes, items });
+            cart = {};
+            selectedSyrup = '';
+            document.getElementById('tableNumber').value = '';
+            document.getElementById('notes').value = '';
+            document.getElementById('searchInput').value = '';
+            document.querySelectorAll('input[name="syrup"]').forEach(r => r.checked = r.value === '');
+            renderMenu();
+            renderSummary();
+            alert('Order sent!');
+        }
+
+        requestNotificationPermission();
+        createSSE((event, data) => {
+            if (event === 'status_update' && data.status === 'ready') {
+                sendNotification('✅ Order Ready!', `Order #${data.order_id} is ready to serve`, 'ready-' + data.order_id, 'order_ready');
+            }
+            if (event === 'payment_submitted') {
+                sendNotification('💳 Payment to Verify!', `Table ${data.table} — online payment`, 'w-payment-' + data.order_id, 'alert');
+            }
+            if (event === 'new_order') {
+                playSound('new_order');
+            }
+            if (currentTab === 'live') loadLiveOrders();
+            if (currentTab === 'tables') loadTables();
+            if (currentTab === 'payments') loadPayments();
+        });
+        init();
+    </script>
+
+    <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Toggle sounds">🔊</button>
+    <div id="streakBadge" class="streak-badge" style="position:fixed;top:20px;right:20px;z-index:100;display:none;">
+        🔥 <span id="streakCount">0</span> streak!
+    </div>
+    <script>
+        let soundsEnabled = localStorage.getItem('waiter_sounds') !== 'false';
+        updateSoundIcon();
+        function toggleSound() {
+            soundsEnabled = !soundsEnabled;
+            localStorage.setItem('waiter_sounds', soundsEnabled);
+            updateSoundIcon();
+        }
+        function updateSoundIcon() {
+            const btn = document.getElementById('soundToggle');
+            btn.textContent = soundsEnabled ? '🔊' : '🔇';
+            btn.classList.toggle('muted', !soundsEnabled);
+        }
+        function launchConfetti() {
+            const colors = ['#FF6B35', '#F7931E', '#4CAF50', '#2196F3', '#E91E63'];
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'confetti-piece';
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.top = '-10px';
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                p.style.width = (Math.random() * 8 + 6) + 'px';
+                p.style.height = (Math.random() * 8 + 6) + 'px';
+                p.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
+                p.style.animationDelay = (Math.random() * 0.5) + 's';
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 4000);
+            }
+        }
+        let streak = parseInt(localStorage.getItem('waiter_streak') || '0');
+        let lastOrderTime = parseInt(localStorage.getItem('waiter_last_time') || '0');
+        function updateStreak() {
+            const now = Date.now();
+            if (now - lastOrderTime < 7200000) streak++;
+            else if (now - lastOrderTime > 14400000) streak = 1;
+            lastOrderTime = now;
+            localStorage.setItem('waiter_streak', streak);
+            localStorage.setItem('waiter_last_time', lastOrderTime);
+            const badge = document.getElementById('streakBadge');
+            const count = document.getElementById('streakCount');
+            if (streak >= 3) { badge.style.display = 'flex'; count.textContent = streak; }
+        }
+        const origPS = window.playSound || function(){};
+        window.playSound = function(t) { if (soundsEnabled) origPS(t); };
+    
+    let editOrderItems = [];
+    let editOrderMenu = [];
+    async function openEditOrder(id) {
+        const order = ordersCache[id];
+        if (!order) return;
+        editOrderItems = order.items.map(i => ({ id: i.menu_item_id, name: i.name, qty: i.quantity }));
+        if (typeof mgrMenu !== 'undefined' && mgrMenu.length) editOrderMenu = mgrMenu;
+        else editOrderMenu = await API.get('/api/menu');
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.id = 'editOrderModal';
+        modal.innerHTML = `
+            <div class="modal-content" style="max-width:480px;">
+                <div class="modal-header"><h3>Edit Order #${id}</h3><button class="modal-close" onclick="closeModal('editOrderModal')">&times;</button></div>
+                <div class="modal-body">
+                    <div id="editOrderItems"></div>
+                    <div style="margin-top:0.75rem;border-top:1px dashed #D7CCC8;padding-top:0.75rem;">
+                        <label style="font-size:0.8rem;color:var(--brown-light);">Add item</label>
+                        <input type="text" id="editOrderSearch" placeholder="Search menu..." oninput="renderEditOrderAdd()" style="width:100%;padding:8px;border:1px solid #D7CCC8;border-radius:6px;margin-bottom:0.5rem;">
+                        <div id="editOrderAdd" style="max-height:160px;overflow-y:auto;"></div>
+                    </div>
+                    <div style="margin-top:0.75rem;">
+                        <label style="font-size:0.8rem;color:var(--brown-light);">Note</label>
+                        <input type="text" id="editOrderNote" value="${order.notes || ''}" placeholder="Add note..." style="width:100%;padding:8px;border:1px solid #D7CCC8;border-radius:6px;">
+                    </div>
+                    <div style="display:flex;gap:0.5rem;margin-top:1rem;justify-content:flex-end;">
+                        <button class="btn btn-gray" onclick="closeModal('editOrderModal')">Cancel</button>
+                        <button class="btn btn-blue" onclick="submitEditOrder(${id})">Save Changes</button>
+                    </div>
+                </div>
+            </div>`;
+        document.body.appendChild(modal);
+        renderEditOrderItems();
+    }
+    function renderEditOrderAdd() {
+        const box = document.getElementById('editOrderAdd');
+        if (!box) return;
+        const q = (document.getElementById('editOrderSearch').value || '').trim().toLowerCase();
+        const existing = new Set(editOrderItems.map(i => i.id));
+        const list = editOrderMenu.filter(m => m.name.toLowerCase().includes(q) && !existing.has(m.id)).slice(0, 20);
+        box.innerHTML = list.map(m => `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:6px;cursor:pointer;hover:background:#F5EDE4;" onclick="addEditOrderItem(${m.id})">
+                <span style="font-size:0.88rem;">${m.name}</span>
+                <span style="font-size:0.75rem;color:var(--gray);">${m.category}</span>
+            </div>`).join('') || '<div style="color:#999;font-size:0.8rem;padding:6px;">No matches</div>';
+    }
+    function addEditOrderItem(menuId) {
+        const m = editOrderMenu.find(x => x.id == menuId);
+        if (!m) return;
+        const found = editOrderItems.find(i => i.id == menuId);
+        if (found) found.qty += 1;
+        else editOrderItems.push({ id: m.id, name: m.name, qty: 1 });
+        renderEditOrderItems();
+        if (document.getElementById('editOrderAdd')) renderEditOrderAdd();
+    }
+    function renderEditOrderItems() {
+        const el = document.getElementById('editOrderItems');
+        if (!el) return;
+        el.innerHTML = editOrderItems.map((it, idx) => `
+            <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+                <span style="flex:1;font-size:0.9rem;">${it.name}</span>
+                <button class="qb" style="width:28px;height:28px;border-radius:6px;border:none;background:#ECEFF1;cursor:pointer;" onclick="editOrderQty(${idx},-1)">-</button>
+                <span style="min-width:24px;text-align:center;font-weight:700;">${it.qty}</span>
+                <button class="qb" style="width:28px;height:28px;border-radius:6px;border:none;background:#ECEFF1;cursor:pointer;" onclick="editOrderQty(${idx},1)">+</button>
+                <button class="qb" style="width:28px;height:28px;border-radius:6px;border:none;background:#FFEBEE;color:#C62828;cursor:pointer;" onclick="editOrderRemove(${idx})">×</button>
+            </div>`).join('');
+    }
+    function editOrderQty(idx, d) {
+        editOrderItems[idx].qty = Math.max(0, editOrderItems[idx].qty + d);
+        if (editOrderItems[idx].qty === 0) editOrderItems.splice(idx, 1);
+        renderEditOrderItems();
+        if (document.getElementById("editOrderAdd")) renderEditOrderAdd();
+    }
+    function editOrderRemove(idx) { editOrderItems.splice(idx, 1); renderEditOrderItems(); if (document.getElementById("editOrderAdd")) renderEditOrderAdd(); }
+    async function submitEditOrder(id) {
+        const note = document.getElementById('editOrderNote').value.trim();
+        const items = editOrderItems.map(it => ({ menu_item_id: it.id, quantity: it.qty }));
+        if (items.length === 0) { alert('Order must have at least one item'); return; }
+        await API.put(`/api/orders/${id}`, { items, notes: note });
+        closeModal('editOrderModal');
+        loadOrders();
+        if (typeof loadStats === 'function') loadStats();
+    }
+    function closeModal(mid) { const m = document.getElementById(mid); if (m) m.remove(); }
+
+    </script>
+
+</body>
+</html>

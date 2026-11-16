@@ -1,0 +1,30 @@
+# Runtime and local secrets
+.env
+.env.*
+*.pyc
+__pycache__/
+venv/
+.venv/
+.wrangler/
+
+# Databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.sql.gz
+backups/
+rollback-*/
+
+# Local review/build artifacts
+_review/
+_review2/
+_backup/
+*.tgz
+*.tar.gz
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

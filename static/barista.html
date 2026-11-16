@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barista — Drinks</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <a href="/" class="back">← Back</a>
+        <h1>Barista — Drink Orders</h1>
+        <button class="logout" onclick="logout()">Logout</button>
+    </header>
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('pending')">Pending</div>
+            <div class="tab" onclick="switchTab('in_progress')">In Progress</div>
+            <div class="tab" onclick="switchTab('all')">All</div>
+            <div class="tab" onclick="switchTab('stats')">My Stats</div>
+        </div>
+
+        <div id="ordersView">
+            <div id="orders"></div>
+            <div class="empty" id="emptyState">
+                <div class="icon">☕</div>
+                <p>No drink orders here</p>
+            </div>
+        </div>
+
+        <div id="statsView" style="display:none;">
+            <div id="statsContent"></div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+    <script>
+        let currentTab = 'pending';
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('ordersView').style.display = (tab === 'stats') ? 'none' : 'block';
+            document.getElementById('statsView').style.display = (tab === 'stats') ? 'block' : 'none';
+            if (tab === 'stats') loadStats();
+            else loadOrders();
+        }
+
+        async function loadOrders() {
+            const allOrders = await API.get('/api/orders?category=drink');
+            let filtered;
+            if (currentTab === 'all') filtered = allOrders;
+            else filtered = allOrders.filter(o => o.status === currentTab);
+            render(filtered);
+        }
+
+        function render(orders) {
+            const el = document.getElementById('orders');
+            const empty = document.getElementById('emptyState');
+            if (orders.length === 0) { el.innerHTML = ''; empty.style.display = 'block'; return; }
+            empty.style.display = 'none';
+            el.innerHTML = orders.map(o => {
+                const drinkItems = o.items.filter(i => i.category === 'drink');
+                return `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <span class="order-table">Table ${o.table_number}</span>
+                            ${statusBadge(o.status)}
+                        </div>
+                        <div class="order-items">
+                            ${drinkItems.map(i => `<li><span>${i.name} x${i.quantity}</span></li>`).join('')}
+                        </div>
+                        ${o.notes ? `<div style="color:var(--brown-light);font-size:0.85rem;margin-top:0.5rem;">Note: ${o.notes}</div>` : ''}
+                        <div style="color:var(--gray);font-size:0.8rem;">${formatTime(o.created_at)}</div>
+                        <div class="order-actions">
+                            ${o.status === 'pending' ? `<button class="btn btn-blue btn-sm" onclick="updateStatus(${o.id}, 'in_progress')">Start</button>` : ''}
+                            ${o.status === 'in_progress' ? `<button class="btn btn-success btn-sm" onclick="updateStatus(${o.id}, 'ready')">Done</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function updateStatus(id, status) {
+            await API.patch(`/api/orders/${id}`, { status });
+            loadOrders();
+        }
+
+        async function loadStats() {
+            const s = await API.get('/api/staff-stats/barista');
+            const maxWeekly = Math.max(...s.weekly_activity.map(d => d.items), 1);
+            const el = document.getElementById('statsContent');
+
+            const rankEmoji = { Newcomer: '🌟', Apprentice: '⭐', Pro: '🔥', Master: '💎', Champion: '👑' };
+            const barColors = ['#8D6E63', '#A1887F', '#BCAAA4', '#D7CCC8', '#EFEBE9', '#8D6E63', '#A1887F'];
+
+            el.innerHTML = `
+                <div style="text-align:center;margin-bottom:1.5rem;">
+                    <div style="font-size:3rem;">${rankEmoji[s.rank] || '☕'}</div>
+                    <div style="font-size:1.8rem;font-weight:700;color:var(--brown);">${s.rank}</div>
+                    <div style="color:var(--brown-light);margin-top:0.25rem;">${s.motivation}</div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="value" style="color:var(--orange);">${s.items_made_today}</div>
+                        <div class="label">Drinks Made Today</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value">${s.orders_completed}</div>
+                        <div class="label">Orders Served</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="value">${formatCurrency(s.revenue_generated)}</div>
+                        <div class="label">Revenue Generated</div>
+                    </div>
+                </div>
+
+                ${s.top_items.length > 0 ? `
+                <div class="card" style="margin-bottom:1rem;">
+                    <h3 style="margin-bottom:0.75rem;font-size:1rem;">🏆 Top Drinks Today</h3>
+                    ${s.top_items.map((item, i) => `
+                        <div class="sales-item-row">
+                            <span class="name">${['🥇','🥈','🥉','4️⃣','5️⃣'][i]} ${item.name}</span>
+                            <span class="qty">x${item.count}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                ` : ''}
+
+                <div class="card">
+                    <h3 style="margin-bottom:0.75rem;font-size:1rem;">📈 This Week</h3>
+                    <div style="display:flex;align-items:flex-end;gap:0.5rem;height:120px;padding-top:0.5rem;">
+                        ${s.weekly_activity.map((d, i) => `
+                            <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                                <div style="font-size:0.75rem;font-weight:600;margin-bottom:0.25rem;">${d.items || ''}</div>
+                                <div style="width:100%;background:${barColors[i]};border-radius:4px 4px 0 0;height:${Math.max((d.items / maxWeekly) * 80, 4)}px;transition:height 0.3s;"></div>
+                                <div style="font-size:0.7rem;color:var(--brown-light);margin-top:0.25rem;">${d.day}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        requestNotificationPermission();
+        createSSE((event, data) => {
+            if (event === 'new_order') {
+                sendNotification('☕ New Drink Order!', `Table ${data.table} — needs drinks`, 'drink-' + data.order_id, 'new_order');
+            }
+            if (event === 'order_closed') {
+                playSound('order_paid');
+            }
+            if (currentTab !== 'stats') loadOrders();
+        });
+        loadOrders();
+    </script>
+</body>
+</html>

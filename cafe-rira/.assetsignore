@@ -1,0 +1,18 @@
+# Only the files served by menu.riracafe.ir get uploaded.
+# Keep this list in sync with what the site actually references.
+wrangler.toml
+.assetsignore
+*.py
+__pycache__/
+REFINEMENT-NOTES.md
+rira *.png
+logo_analysis.png
+logo_espresso.png
+_backup/
+_review/
+_review2/
+_review_final/
+_subagent_review/
+shots/
+public/
+.wrangler/

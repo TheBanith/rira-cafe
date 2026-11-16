@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <a href="/" class="back">← Back</a>
+        <h1>Inventory</h1>
+        <button class="logout" onclick="logout()">Logout</button>
+    </header>
+    <div class="container">
+        <div class="stats-row" id="stats"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
+            <div class="form-group" style="margin:0;max-width:250px;">
+                <select id="categoryFilter" onchange="loadInventory()">
+                    <option value="">All Categories</option>
+                    <option value="coffee">Coffee & Tea</option>
+                    <option value="milk">Milk & Dairy</option>
+                    <option value="syrups">Syrups & Flavors</option>
+                    <option value="food_supplies">Food Supplies</option>
+                    <option value="packaging">Packaging</option>
+                    <option value="cleaning">Cleaning</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="showAddModal()">+ Add Item</button>
+        </div>
+
+        <div id="inventoryList"></div>
+        <div class="empty" id="emptyState">
+            <div class="icon">📦</div>
+            <p>No inventory items yet</p>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal" id="itemModal" style="display:none;">
+        <div class="modal-content">
+            <h2 id="modalTitle">Add Item</h2>
+            <input type="hidden" id="editId">
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" id="itemName" placeholder="e.g. Coffee Beans">
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="itemCategory">
+                    <option value="coffee">Coffee & Tea</option>
+                    <option value="milk">Milk & Dairy</option>
+                    <option value="syrups">Syrups & Flavors</option>
+                    <option value="food_supplies">Food Supplies</option>
+                    <option value="packaging">Packaging</option>
+                    <option value="cleaning">Cleaning</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" id="itemQty" min="0" step="0.5" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Unit</label>
+                    <select id="itemUnit">
+                        <option value="pcs">Pieces</option>
+                        <option value="kg">Kilograms</option>
+                        <option value="g">Grams</option>
+                        <option value="L">Liters</option>
+                        <option value="ml">Milliliters</option>
+                        <option value="packs">Packs</option>
+                        <option value="cans">Cans</option>
+                        <option value="bottles">Bottles</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                <div class="form-group">
+                    <label>Min Stock (alert)</label>
+                    <input type="number" id="itemMin" min="0" step="0.5" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Cost per Unit (T)</label>
+                    <input type="number" id="itemCost" min="0" step="10" value="0">
+                </div>
+            </div>
+            <div class="pin-actions">
+                <button class="btn btn-gray" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveItem()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+    <script>
+        const CATEGORY_LABELS = {
+            coffee: 'Coffee & Tea',
+            milk: 'Milk & Dairy',
+            syrups: 'Syrups & Flavors',
+            food_supplies: 'Food Supplies',
+            packaging: 'Packaging',
+            cleaning: 'Cleaning',
+            other: 'Other',
+        };
+
+        async function loadStats() {
+            const items = await API.get('/api/inventory');
+            const lowStock = items.filter(i => i.low_stock);
+            const totalValue = items.reduce((sum, i) => sum + (i.quantity * i.cost_per_unit), 0);
+            document.getElementById('stats').innerHTML = `
+                <div class="stat-card"><div class="value">${items.length}</div><div class="label">Total Items</div></div>
+                <div class="stat-card"><div class="value" style="color:${lowStock.length > 0 ? '#E53935' : 'var(--brown)'};">${lowStock.length}</div><div class="label">Low Stock</div></div>
+                <div class="stat-card"><div class="value">${formatCurrency(totalValue)}</div><div class="label">Total Value</div></div>
+            `;
+        }
+
+        async function loadInventory() {
+            const category = document.getElementById('categoryFilter').value;
+            const url = category ? `/api/inventory?category=${category}` : '/api/inventory';
+            const items = await API.get(url);
+            const el = document.getElementById('inventoryList');
+            const empty = document.getElementById('emptyState');
+
+            if (items.length === 0) {
+                el.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+            empty.style.display = 'none';
+
+            let html = '';
+            let lastCat = '';
+            for (const item of items) {
+                if (item.category !== lastCat) {
+                    lastCat = item.category;
+                    html += `<div class="subcategory-title">${CATEGORY_LABELS[item.category] || item.category}</div>`;
+                }
+                html += `
+                    <div class="menu-price-row" style="border-left: 4px solid ${item.low_stock ? '#E53935' : 'var(--green)'}">
+                        <div style="flex:1;min-width:0;">
+                            <div style="font-weight:600;">${item.name}</div>
+                            <div style="font-size:0.8rem;color:var(--brown-light);">
+                                ${item.quantity} ${item.unit} | Min: ${item.min_quantity} | Cost: ${formatCurrency(item.cost_per_unit)}/${item.unit}
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:0.4rem;flex-shrink:0;">
+                            <button class="btn btn-blue btn-sm" onclick="showAdjustModal(${item.id}, '${item.name}', ${item.quantity}, '${item.unit}')">Adjust</button>
+                            <button class="btn btn-gray btn-sm" onclick="editItem(${JSON.stringify(item).replace(/"/g, '&quot;')})">Edit</button>
+                            <button class="btn btn-danger-outline btn-sm" onclick="deleteItem(${item.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }
+            el.innerHTML = html;
+        }
+
+        function showAddModal() {
+            document.getElementById('modalTitle').textContent = 'Add Item';
+            document.getElementById('editId').value = '';
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemCategory').value = 'coffee';
+            document.getElementById('itemQty').value = '0';
+            document.getElementById('itemUnit').value = 'pcs';
+            document.getElementById('itemMin').value = '0';
+            document.getElementById('itemCost').value = '0';
+            document.getElementById('itemModal').style.display = 'flex';
+        }
+
+        function editItem(item) {
+            document.getElementById('modalTitle').textContent = 'Edit Item';
+            document.getElementById('editId').value = item.id;
+            document.getElementById('itemName').value = item.name;
+            document.getElementById('itemCategory').value = item.category;
+            document.getElementById('itemQty').value = item.quantity;
+            document.getElementById('itemUnit').value = item.unit;
+            document.getElementById('itemMin').value = item.min_quantity;
+            document.getElementById('itemCost').value = item.cost_per_unit;
+            document.getElementById('itemModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('itemModal').style.display = 'none';
+        }
+
+        async function saveItem() {
+            const id = document.getElementById('editId').value;
+            const data = {
+                name: document.getElementById('itemName').value.trim(),
+                category: document.getElementById('itemCategory').value,
+                quantity: parseFloat(document.getElementById('itemQty').value) || 0,
+                unit: document.getElementById('itemUnit').value,
+                min_quantity: parseFloat(document.getElementById('itemMin').value) || 0,
+                cost_per_unit: parseFloat(document.getElementById('itemCost').value) || 0,
+            };
+            if (!data.name) return alert('Enter item name');
+
+            if (id) {
+                await API.patch(`/api/inventory/${id}`, data);
+            } else {
+                await API.post('/api/inventory', data);
+            }
+            closeModal();
+            loadInventory();
+            loadStats();
+        }
+
+        async function deleteItem(id) {
+            if (!confirm('Delete this inventory item?')) return;
+            await API.del(`/api/inventory/${id}`);
+            loadInventory();
+            loadStats();
+        }
+
+        function showAdjustModal(id, name, currentQty, unit) {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h2>Adjust Stock</h2>
+                    <p style="margin-bottom:1rem;color:var(--brown-light);">${name} — Current: ${currentQty} ${unit}</p>
+                    <div class="form-group">
+                        <label>New Quantity</label>
+                        <input type="number" id="adjustQty" min="0" step="0.5" value="${currentQty}">
+                    </div>
+                    <div class="pin-actions">
+                        <button class="btn btn-gray" onclick="this.closest('.modal').remove()">Cancel</button>
+                        <button class="btn btn-primary" onclick="saveAdjust(${id})">Save</button>
+                    </div>
+                </div>
+            `;
+            modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+            document.body.appendChild(modal);
+        }
+
+        async function saveAdjust(id) {
+            const qty = parseFloat(document.getElementById('adjustQty').value);
+            if (isNaN(qty) || qty < 0) return alert('Enter valid quantity');
+            await API.patch(`/api/inventory/${id}`, { quantity: qty });
+            document.querySelector('.modal:last-child')?.remove();
+            loadInventory();
+            loadStats();
+        }
+
+        loadInventory();
+        loadStats();
+    </script>
+</body>
+</html>

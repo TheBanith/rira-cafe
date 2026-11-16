@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager — Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <a href="/" class="back">← Back</a>
+        <h1>Manager Dashboard</h1>
+        <button class="logout" onclick="logout()">Logout</button>
+    </header>
+    <div class="container">
+        <div class="stats-row" id="stats"></div>
+
+        <div style="text-align:right;margin-bottom:1rem;">
+            <button class="btn btn-danger" onclick="endDay()">End Day / Close Cafe</button>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('orders')">Orders</div>
+            <div class="tab" onclick="switchTab('neworder')">+ New Order</div>
+            <div class="tab" onclick="switchTab('tables')">Tables</div>
+            <div class="tab" onclick="switchTab('payments')">Payments</div>
+            <div class="tab" onclick="switchTab('sales')">Daily Sales</div>
+            <div class="tab" onclick="switchTab('analytics')">📊 Analytics</div>
+            <div class="tab" onclick="switchTab('stock')">Stock</div>
+            <div class="tab" onclick="switchTab('staff')">Staff</div>
+            <div class="tab" onclick="switchTab('notif')">🔔 Notify</div>
+            <div class="tab" onclick="switchTab('sms')">📱 SMS</div>
+            <div class="tab" onclick="switchTab('archive')">Archive</div>
+            <div class="tab" onclick="switchTab('menu')">Menu</div>
+            <div class="tab" onclick="switchTab('settings')">⚙ Settings</div>
+        </div>
+
+        <div id="paymentsView" style="display:none;">
+            <div id="pendingPayments"></div>
+            <div class="empty" id="noPayments"><div class="icon">💳</div><p>No pending payments</p></div>
+        </div>
+
+        <div id="settingsView" style="display:none;">
+            <div id="settingsContent"></div>
+        </div>
+
+        <div id="newOrderView" style="display:none;">
+            <div class="card">
+                <div class="form-group">
+                    <label>Table</label>
+                    <select id="mgrTableNumber" required>
+                        <option value="">Select table...</option>
+                        <optgroup label="Outdoor">
+                            <option value="1-F">1-F (Far)</option>
+                            <option value="1-N">1-N (Near)</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                        </optgroup>
+                        <optgroup label="Indoor">
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                            <option value="8">8</option>
+                        </optgroup>
+                        <option value="TAKEAWAY">Takeaway</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Notes (optional)</label>
+                    <textarea id="mgrNotes" rows="2" placeholder="Special requests..."></textarea>
+                </div>
+            </div>
+            <div class="form-group">
+                <input type="text" id="mgrSearchInput" placeholder="Search menu..." oninput="mgrFilterMenu()">
+            </div>
+            <div id="mgrMenuContainer"></div>
+            <div class="card" id="mgrOrderSummary" style="display:none;">
+                <h3 style="margin-bottom:0.75rem;">Order Summary</h3>
+                <div id="mgrSyrupSection" style="display:none;margin-bottom:1rem;padding:0.75rem;background:var(--cream);border-radius:8px;">
+                    <div style="font-weight:600;margin-bottom:0.5rem;font-size:0.9rem;">Syrup for Coffee Drinks:</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                        <label class="syrup-chip" id="mgrSyrup-none"><input type="radio" name="mgrSyrup" value="" checked onchange="mgrSetSyrup('')"> None</label>
+                        <label class="syrup-chip" id="mgrSyrup-vanilla"><input type="radio" name="mgrSyrup" value="Vanilla" onchange="mgrSetSyrup('Vanilla')"> Vanilla</label>
+                        <label class="syrup-chip" id="mgrSyrup-caramel"><input type="radio" name="mgrSyrup" value="Caramel" onchange="mgrSetSyrup('Caramel')"> Caramel</label>
+                        <label class="syrup-chip" id="mgrSyrup-chocolate"><input type="radio" name="mgrSyrup" value="Chocolate" onchange="mgrSetSyrup('Chocolate')"> Chocolate</label>
+                        <label class="syrup-chip" id="mgrSyrup-hazelnut"><input type="radio" name="mgrSyrup" value="Hazelnut" onchange="mgrSetSyrup('Hazelnut')"> Hazelnut</label>
+                    </div>
+                </div>
+                <ul id="mgrSummaryItems" style="list-style:none;"></ul>
+                <div class="order-total" id="mgrOrderTotalDisplay"></div>
+                <button class="btn btn-primary" style="width:100%;margin-top:1rem;" onclick="mgrSubmitOrder()">Send Order</button>
+            </div>
+        </div>
+
+        <div id="ordersView">
+            <div class="form-group" style="max-width:300px;">
+                <select id="statusFilter" onchange="loadOrders()">
+                    <option value="">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="ready">Ready</option>
+                </select>
+            </div>
+            <div id="activeOrders"></div>
+        </div>
+
+        <div id="tablesView" style="display:none;">
+            <div id="tablesGrid"></div>
+        </div>
+
+        <div id="salesView" style="display:none;">
+            <div id="salesContent"></div>
+        </div>
+
+        <div id="analyticsView" style="display:none;">
+            <div id="analyticsContent"></div>
+        </div>
+
+        <div id="stockView" style="display:none;">
+            <div id="stockContent"></div>
+        </div>
+
+        <div id="staffView" style="display:none;">
+            <div id="staffContent"></div>
+        </div>
+
+        <div id="notifView" style="display:none;">
+            <div id="notifContent"></div>
+        </div>
+
+        <div id="smsView" style="display:none;">
+            <div id="smsContent"></div>
+        </div>
+
+        <div id="archiveView" style="display:none;">
+            <div id="archiveOrders"></div>
+        </div>
+
+        <div id="menuView" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
+                <div class="form-group" style="margin:0;max-width:300px;">
+                    <input type="text" id="menuSearch" placeholder="Search items..." oninput="loadMenu()">
+                </div>
+                <button class="btn btn-primary" onclick="showAddItemModal()">+ Add Item</button>
+            </div>
+            <div id="menuList"></div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+    <script>
+        let currentTab = 'orders';
+        let ordersCache = {};
+        const ALL_TABLES_MGR = ['1-F','1-N','2','3','4','5','6','7','8','TAKEAWAY'];
+
+        function mgrTableSelect(currentTable, orderId) {
+            var html = '<select onchange="changeMgrTable(' + orderId + ', this.value)" style="padding:3px 6px;border-radius:6px;border:1px solid #D7CCC8;font-size:0.8rem;background:white;">';
+            for (var i = 0; i < ALL_TABLES_MGR.length; i++) {
+                var t = ALL_TABLES_MGR[i];
+                html += '<option value="' + t + '"' + (t === currentTable ? ' selected' : '') + '>' + t + '</option>';
+            }
+            html += '</select>';
+            return html;
+        }
+
+        async function changeMgrTable(orderId, newTable) {
+            await API.patch('/api/orders/' + orderId + '/table', { table_number: newTable });
+            loadOrders();
+        }
+
+        const loadTables = renderTables('tablesGrid');
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            ['settingsView','newOrderView','ordersView','tablesView','paymentsView','salesView','analyticsView','stockView','staffView','notifView','smsView','archiveView','menuView'].forEach(id => {
+                document.getElementById(id).style.display = 'none';
+            });
+            const viewMap = { settings: 'settingsView', neworder: 'newOrderView', orders: 'ordersView', tables: 'tablesView', payments: 'paymentsView', sales: 'salesView', analytics: 'analyticsView', stock: 'stockView', staff: 'staffView', notif: 'notifView', sms: 'smsView', archive: 'archiveView', menu: 'menuView' };
+            document.getElementById(viewMap[tab]).style.display = 'block';
+            if (tab === 'settings') loadSettings();
+            else if (tab === 'neworder') mgrInitMenu();
+            else if (tab === 'orders') loadOrders();
+            else if (tab === 'tables') loadTables();
+            else if (tab === 'payments') loadPayments();
+            else if (tab === 'sales') loadSales();
+            else if (tab === 'analytics') loadAnalytics();
+            else if (tab === 'stock') loadStock();
+            else if (tab === 'staff') loadStaff();
+            else if (tab === 'notif') loadNotif();
+            else if (tab === 'sms') loadSms();
+            else if (tab === 'archive') loadArchive();
+            else if (tab === 'menu') loadMenu();
+        }
+
+        async function loadStats() {
+            const s = await API.get('/api/stats');
+            document.getElementById('stats').innerHTML = `
+                <div class="stat-card"><div class="value">${s.orders_today}</div><div class="label">Orders Today</div></div>
+                <div class="stat-card"><div class="value">${s.closed_today}</div><div class="label">Paid Today</div></div>
+                <div class="stat-card"><div class="value">${formatCurrency(s.revenue_today)}</div><div class="label">Revenue Today</div></div>
+            `;
+        }
+
+        async function loadOrders() { showSkeleton("activeOrders", 4);
+            const status = document.getElementById('statusFilter').value;
+            const url = status ? `/api/orders?status=${status}` : '/api/orders';
+            const orders = await API.get(url);
+            ordersCache = {};
+            orders.forEach(o => ordersCache[o.id] = o);
+            const el = document.getElementById('activeOrders');
+            if (orders.length === 0) { el.innerHTML = '<div class="empty"><p>No active orders</p></div>'; return; }
+            const stationBadge = (label, s) => {
+                if (!s) return '';
+                const dot = s === 'pending' ? '🟡' : s === 'in_progress' ? '🔵' : s === 'ready' ? '✅' : '';
+                return `<span style="font-size:0.75rem;background:#FBF8F3;border:1px solid #EFEBE9;border-radius:6px;padding:2px 6px;">${dot} ${label}: ${s.replace('_',' ')}</span>`;
+            };
+            const hasBar = (o) => o.bar_status != null && o.bar_status !== '';
+            const hasKit = (o) => o.kitchen_status != null && o.kitchen_status !== '';
+            const splitActions = (o) => {
+                let h = '';
+                if (hasBar(o) && o.bar_status !== 'ready') h += `<button class="btn btn-blue btn-sm" onclick="stationAction(${o.id}, 'bar', '${o.bar_status === 'pending' ? 'in_progress' : 'ready'}')">${o.bar_status === 'pending' ? 'Start Bar' : 'Bar Done'}</button>`;
+                if (hasKit(o) && o.kitchen_status !== 'ready') h += `<button class="btn btn-success btn-sm" onclick="stationAction(${o.id}, 'kitchen', '${o.kitchen_status === 'pending' ? 'in_progress' : 'ready'}')">${o.kitchen_status === 'pending' ? 'Start Kitchen' : 'Kitchen Done'}</button>`;
+                return h;
+            };
+            el.innerHTML = orders.map(o => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <span class="order-table">${o.table_number === 'TAKEAWAY' ? '🛍️ Takeaway' : 'Table ' + o.table_number} <span style="font-size:0.7rem;color:var(--gray);">#${o.id}</span></span>
+                        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                            ${mgrTableSelect(o.table_number, o.id)}
+                            ${statusBadge(o.status)}
+                            ${(hasBar(o) || hasKit(o)) ? `<span style="display:flex;gap:0.35rem;">${hasBar(o) ? stationBadge('Bar', o.bar_status) : ''}${hasKit(o) ? stationBadge('Kitchen', o.kitchen_status) : ''}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="order-items">
+                        ${o.items.map(i => `<li><span>${i.name} x${i.quantity}</span><span>${formatCurrency(i.price * i.quantity)}</span></li>`).join('')}
+                    </div>
+                    ${o.notes ? `<div style="color:var(--brown-light);font-size:0.85rem;">Note: ${o.notes}</div>` : ''}
+                    <div style="color:var(--gray);font-size:0.8rem;">${formatTime(o.created_at)}</div>
+                    <div class="order-actions">
+                        ${(hasBar(o) || hasKit(o)) ? splitActions(o) : (o.status === 'pending' ? `<button class="btn btn-blue btn-sm" onclick="updateStatus(${o.id}, 'in_progress')">Start</button>` : o.status === 'in_progress' ? `<button class="btn btn-success btn-sm" onclick="updateStatus(${o.id}, 'ready')">Done</button>` : '')}
+                        ${o.status === 'ready' ? `<button class="btn btn-gray btn-sm" onclick="closeOrder(${o.id})">Mark Paid</button>` : ''}
+                        <button class="btn btn-blue btn-sm" onclick="printOrder(${o.id})">Print</button>
+                        <button class="btn btn-gray btn-sm" onclick="openEditOrder(${o.id})">✏️ Edit</button>
+                        <button class="btn btn-danger-outline btn-sm" onclick="deleteOrder(${o.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function printOrder(id) {
+            const order = ordersCache[id];
+            if (order) printReceipt(order);
+        }
+
+        async function deleteOrder(id) {
+            if (!confirm('Delete this order? This cannot be undone.')) return;
+            await API.del(`/api/orders/${id}`);
+            loadOrders();
+            loadStats();
+        }
+
+        async function loadPayments() { showSkeleton("pendingPayments", 3);
+            const orders = await API.get('/api/orders');
+            const el = document.getElementById('pendingPayments');
+            const empty = document.getElementById('noPayments');
+            if (orders.length === 0) { el.innerHTML = ''; empty.style.display = 'block'; return; }
+            empty.style.display = 'none';
+            el.innerHTML = orders.map(o => {
+                const statusColors = { pending: 'var(--yellow)', in_progress: 'var(--blue)', ready: 'var(--green)', awaiting_verification: '#FF9800' };
+                const border = statusColors[o.status] || 'var(--gray)';
+                return `
+                <div class="order-card" style="border-left-color:${border};">
+                    <div class="order-header">
+                        <span class="order-table">${o.table_number === 'TAKEAWAY' ? '🛍️ Takeaway' : 'Table ' + o.table_number} <span style="font-size:0.7rem;color:var(--gray);">#${o.id}</span></span>
+                        ${statusBadge(o.status)}
+                    </div>
+                    <div class="order-items">
+                        ${o.items.map(i => `<li><span>${i.name} x${i.quantity}</span><span>${formatCurrency(i.price * i.quantity)}</span></li>`).join('')}
+                    </div>
+                    <div class="order-total">Total: ${formatCurrency(o.total)}</div>
+                    <div style="background:#FFF3E0;border-radius:8px;padding:0.75rem;margin-top:0.75rem;">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.5rem;">
+                            <div class="form-group" style="margin:0;">
+                                <label style="font-size:0.75rem;color:var(--brown-light);">💳 Card Number</label>
+                                <input type="text" id="cardNum-${o.id}" value="${o.card_number || ''}" placeholder="****-****-****-****" style="width:100%;padding:6px 8px;border:1px solid #D7CCC8;border-radius:6px;font-size:0.85rem;">
+                            </div>
+                            <div class="form-group" style="margin:0;">
+                                <label style="font-size:0.75rem;color:var(--brown-light);">👤 Card Holder</label>
+                                <input type="text" id="cardName-${o.id}" value="${o.card_holder || ''}" placeholder="Full name" style="width:100%;padding:6px 8px;border:1px solid #D7CCC8;border-radius:6px;font-size:0.85rem;">
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:0.5rem;align-items:center;">
+                            <button class="btn btn-gray btn-sm" onclick="savePaymentDetails(${o.id})">💾 Save</button>
+                            <a href="/api/receipt/${o.id}" target="_blank" style="color:var(--blue);font-size:0.85rem;">📷 View Receipt</a>
+                        </div>
+                    </div>
+                    <div style="color:var(--gray);font-size:0.8rem;">${formatTime(o.created_at)}</div>
+                    ${o.status === 'awaiting_verification' ? `<div class="order-actions" style="margin-top:0.75rem;">
+                        <button class="btn btn-success btn-sm" onclick="verifyPayment(${o.id}, true)">✓ Confirm Payment</button>
+                        <button class="btn btn-danger-outline btn-sm" onclick="verifyPayment(${o.id}, false)">✗ Reject</button>
+                    </div>` : ''}
+                </div>
+            `}).join('');
+        }
+
+        async function verifyPayment(id, confirmed) {
+            if (confirmed) {
+                if (!confirm('Confirm this payment? Order will be sent to kitchen/barista.')) return;
+            } else {
+                if (!confirm('Reject this payment? Customer will be notified.')) return;
+            }
+            await API.post(`/api/orders/${id}/verify-payment`, { confirmed });
+            loadPayments();
+            loadStats();
+        }
+
+        async function savePaymentDetails(id) {
+            const card_number = document.getElementById('cardNum-' + id).value.trim();
+            const card_holder = document.getElementById('cardName-' + id).value.trim();
+            await API.patch('/api/orders/' + id + '/payment-details', { card_number, card_holder });
+            const input1 = document.getElementById('cardNum-' + id);
+            const input2 = document.getElementById('cardName-' + id);
+            [input1, input2].forEach(el => { el.style.borderColor = 'var(--green)'; el.style.background = '#E8F5E9'; });
+            setTimeout(() => { [input1, input2].forEach(el => { el.style.borderColor = ''; el.style.background = ''; }); }, 1500);
+        }
+
+        async function loadSales() { showSkeleton("salesContent", 2);
+            const s = await API.get('/api/daily-sales');
+            const el = document.getElementById('salesContent');
+            el.innerHTML = `
+                <div class="sales-breakdown">
+                    <div class="sales-card">
+                        <h3>Revenue</h3>
+                        <div style="font-size:2rem;font-weight:700;color:var(--brown);">${formatCurrency(s.total_revenue)}</div>
+                        <div style="font-size:0.85rem;color:var(--brown-light);margin-top:0.25rem;">${s.total_orders} orders paid</div>
+                    </div>
+                    <div class="sales-card">
+                        <h3>By Category</h3>
+                        <div style="margin-top:0.5rem;">
+                            <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
+                                <span>☕ Bar (Drinks)</span><span style="font-weight:600;">${formatCurrency(s.drink_revenue)}</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;">
+                                <span>🍔 Kitchen (Food)</span><span style="font-weight:600;">${formatCurrency(s.food_revenue)}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sales-card">
+                    <h3>Top Items Sold Today</h3>
+                    ${s.top_items.length === 0 ? '<div style="padding:1rem;text-align:center;color:var(--gray);">No sales yet today</div>' : ''}
+                    ${s.top_items.map((item, i) => `
+                        <div class="sales-item-row">
+                            <span class="name">${i + 1}. ${item.name}</span>
+                            <span class="qty">x${item.quantity}</span>
+                            <span class="rev">${formatCurrency(item.revenue)}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        async function loadAnalytics() {
+            const el = document.getElementById('analyticsContent');
+            el.innerHTML = '<div class="empty"><div class="icon">⏳</div><p>Loading analytics…</p></div>';
+            try {
+                const [d, w] = await Promise.all([
+                    API.get('/api/sales/daily'),
+                    API.get('/api/sales/weekly')
+                ]);
+                const deltaCls = d.vs_last_week_pct >= 0 ? 'pos' : 'neg';
+                const peaks = d.peak_hours.length
+                    ? d.peak_hours.map(p => `<div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;"><span>${p.window}</span><span style="font-weight:600;">${formatCurrency(p.revenue)}</span></div>`).join('')
+                    : '<div style="padding:0.5rem;text-align:center;color:var(--gray);">No sales yesterday</div>';
+                const mx = Math.max(...w.daily.map(x => x.revenue), 1);
+                const chart = w.daily.map(x => {
+                    const n = Math.round(x.revenue / mx * 10);
+                    return `<div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.3rem;">
+                        <span style="width:2.5rem;color:var(--brown-light);">${x.day}</span>
+                        <span style="color:var(--brown);letter-spacing:1px;">${'█'.repeat(n)}${' '.repeat(10-n)}</span>
+                        <span style="font-weight:600;">${formatCurrency(x.revenue)}</span>
+                    </div>`;
+                }).join('');
+                const wkCls = w.delta_pct >= 0 ? 'pos' : 'neg';
+                el.innerHTML = `
+                    <div class="sales-breakdown">
+                        <div class="sales-card">
+                            <h3>Yesterday (${d.date})</h3>
+                            <div style="font-size:2rem;font-weight:700;color:var(--brown);">${formatCurrency(d.revenue)}</div>
+                            <div style="font-size:0.85rem;color:var(--brown-light);margin-top:0.25rem;">${d.orders} orders</div>
+                            <div style="margin-top:0.5rem;font-weight:600;" class="${deltaCls}">vs last week: ${d.vs_last_week_pct >= 0 ? '+' : ''}${d.vs_last_week_pct}%</div>
+                            ${d.anomaly ? `<div style="margin-top:0.5rem;color:#b00;font-weight:600;">⚠️ Anomaly: ${Math.round(Math.abs(d.vs_last_week_pct))}% off 7-day avg (${formatCurrency(d.anomaly_avg7)})</div>` : ''}
+                        </div>
+                        <div class="sales-card">
+                            <h3>Peak Hours</h3>
+                            <div style="margin-top:0.5rem;">${peaks}</div>
+                        </div>
+                    </div>
+                    <div class="sales-card" style="margin-top:1rem;">
+                        <h3>Weekly (${w.week_start} → ${w.week_end})</h3>
+                        <div style="display:flex;gap:2rem;margin:0.5rem 0 1rem;">
+                            <div><div style="font-size:1.6rem;font-weight:700;color:var(--brown);">${formatCurrency(w.this_week)}</div><div style="font-size:0.8rem;color:var(--brown-light);">This week</div></div>
+                            <div><div style="font-size:1.6rem;font-weight:700;color:var(--brown);">${formatCurrency(w.last_week)}</div><div style="font-size:0.8rem;color:var(--brown-light);">Last week</div></div>
+                            <div><div style="font-size:1.6rem;font-weight:700;" class="${wkCls}">${w.delta_pct >= 0 ? '+' : ''}${w.delta_pct}%</div><div style="font-size:0.8rem;color:var(--brown-light);">Change</div></div>
+                        </div>
+                        <div style="font-size:0.85rem;color:var(--brown-light);margin-bottom:0.4rem;">Daily revenue (Sat→Fri)</div>
+                        ${chart}
+                    </div>
+                `;
+            } catch (e) {
+                el.innerHTML = '<div class="empty"><div class="icon">⚠️</div><p>Failed to load analytics</p></div>';
+            }
+        }
+
+        // --- Notification Center ---
+        async function loadNotif() {
+            const el = document.getElementById('notifContent');
+            el.innerHTML = '<div class="empty"><div class="icon">⏳</div><p>Loading notification center…</p></div>';
+            try {
+                const cfg = await API.get('/api/notif/config');
+                const v = (k) => (cfg[k] || '');
+                el.innerHTML = `<div class="sales-card">
+                    <h3>🔔 Notification Center — single bot → per-role fan-out</h3>
+                    <div style="font-size:0.85rem;color:var(--brown-light);margin:0.4rem 0 0.75rem;">New orders are split by item category (drink→barista, food→kitchen). Manager gets ALL items. Set the bot token + each station's chat/group. Leave a chat blank to mute that fan-out.</div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                        <label style="grid-column:1/-1;font-size:0.8rem;color:var(--brown-light);">Bot token<input id="notifBotToken" type="password" value="${v('NOTIF_BOT_TOKEN')}" placeholder="88467...:AAH..." style="width:100%;padding:6px 8px;border:1px solid #D7CCC8;border-radius:6px;"></label>
+                        <label style="font-size:0.8rem;color:var(--brown-light);">Manager chat (gets everything) <input id="notifManager" value="${v('NOTIF_CHAT_MANAGER')}" placeholder="62869..." style="width:100%;padding:6px 8px;border:1px solid #D7CCC8;border-radius:6px;"></label>
+                        <label style="font-size:0.8rem;color:var(--brown-light);">Barista chat <input id="notifBarista" value="${v('NOTIF_CHAT_BARISTA')}" placeholder="e.g. -1002... or 62869..." style="width:100%;padding:6px 8px;border:1px solid #D7CCC8;border-radius:6px;"></label>
+                        <label style="font-size:0.8rem;color:var(--brown-light);">Kitchen chat <input id="notifKitchen" value="${v('NOTIF_CHAT_KITCHEN')}" placeholder="group id or user id" style="width:100%;padding:6px 8px;border:1px solid #D7CCC8;border-radius:6px;"></label>
+                        <label style="font-size:0.8rem;color:var(--brown-light);">Waiter chat (optional) <input id="notifWaiter" value="${v('NOTIF_CHAT_WAITER')}" placeholder="optional" style="width:100%;padding:6px 8px;border:1px solid #D7CCC8;border-radius:6px;"></label>
+                        <label style="font-size:0.8rem;color:var(--brown-light);">Cashier chat (optional) <input id="notifCashier" value="${v('NOTIF_CHAT_CASHIER')}" placeholder="optional" style="width:100%;padding:6px 8px;border:1px solid #D7CCC8;border-radius:6px;"></label>
+                    </div>
+                    <div style="display:flex;gap:0.5rem;margin-top:0.75rem;flex-wrap:wrap;">
+                        <button class="btn btn-primary btn-sm" onclick="saveNotif()">Save</button>
+                        <button class="btn btn-gray btn-sm" onclick="testNotif('manager')">Test manager</button>
+                        <button class="btn btn-gray btn-sm" onclick="testNotif('barista')">Test barista</button>
+                        <button class="btn btn-gray btn-sm" onclick="testNotif('kitchen')">Test kitchen</button>
+                        <button class="btn btn-gray btn-sm" onclick="testNotif('waiter')">Test waiter</button>
+                        <button class="btn btn-gray btn-sm" onclick="testNotif('cashier')">Test cashier</button>
+                    </div>
+                    <div id="notifMsg" style="font-size:0.85rem;margin-top:0.5rem;display:none;"></div>
+                    <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.6rem;">Routing: <code>manager</code>→all items • <code>drink</code>→barista • <code>food</code>→kitchen. Chat can be a user id (<code>628…</code>) or a group (<code>-100…</code>). Same bot can serve all — just put it in each chat.</div>
+                </div>`;
+            } catch (e) { el.innerHTML = '<div class="empty"><div class="icon">⚠️</div><p>Failed to load notification center</p></div>'; }
+        }
+        async function saveNotif() {
+            const msg = document.getElementById('notifMsg');
+            msg.style.display = 'none';
+            const body = {
+                NOTIF_BOT_TOKEN: document.getElementById('notifBotToken').value.trim(),
+                NOTIF_CHAT_BARISTA: document.getElementById('notifBarista').value.trim(),
+                NOTIF_CHAT_KITCHEN: document.getElementById('notifKitchen').value.trim(),
+                NOTIF_CHAT_WAITER: document.getElementById('notifWaiter').value.trim(),
+                NOTIF_CHAT_CASHIER: document.getElementById('notifCashier').value.trim(),
+                NOTIF_CHAT_MANAGER: document.getElementById('notifManager').value.trim(),
+            };
+            try { await API.put('/api/notif/config', body); msg.textContent = 'Saved.'; msg.style.color = '#2e7d32'; msg.style.display = 'block'; }
+            catch (e) { msg.textContent = (e.message || 'Save failed'); msg.style.color = '#c62828'; msg.style.display = 'block'; }
+        }
+        async function testNotif(which) {
+            const msg = document.getElementById('notifMsg');
+            msg.style.display = 'none';
+            // use current input values for ad-hoc test (no save needed)
+            const bot_token = document.getElementById('notifBotToken').value.trim();
+            const chatField = {manager:'notifManager',barista:'notifBarista',kitchen:'notifKitchen',waiter:'notifWaiter',cashier:'notifCashier'}[which];
+            const chat_id = document.getElementById(chatField).value.trim();
+            try { await API.post('/api/notif/test', { which, bot_token, chat_id }); msg.textContent = 'Test sent to ' + which + '.'; msg.style.color = '#2e7d32'; msg.style.display = 'block'; }
+            catch (e) { msg.textContent = (e.message || 'Test failed'); msg.style.color = '#c62828'; msg.style.display = 'block'; }
+        }
+
+        // --- SMS Panel (Melipayamak) ---
+        async function loadSms() {
+            const el = document.getElementById('smsContent');
+            el.innerHTML = '<div class="empty"><div class="icon">⏳</div><p>Loading SMS panel…</p></div>';
+            try {
+                const cfg = await API.get('/api/sms/config');
+                const v = (k) => (cfg[k] || '');
+                const on = (k) => (cfg[k] === '1');
+                el.innerHTML = `<div class="sales-card">
+                    <h3>📱 SMS Panel — Melipayamak</h3>
+                    <div style="font-size:0.85rem;color:var(--brown-light);margin:0.4rem 0 0.75rem;">Customers get an SMS receipt after payment is verified (online) or the order is closed (dine-in). Phone is required on online orders, optional on QR-menu orders.</div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                        <label style="grid-column:1/-1;display:flex;align-items:center;gap:0.5rem;font-size:0.9rem;font-weight:600;color:var(--brown);"><input type="checkbox" id="smsEnabled" ${on('SMS_ENABLED')?'checked':''}> Enable SMS receipts</label>
+                        <label style="font-size:0.8rem;color:var(--brown-light);">Console key (کلید کنسول) <input id="smsKey" type="password" value="${v('SMS_KEY')}" placeholder="9d43ba65…" style="width:100%;padding:6px 8px;border:1px solid #D7CCC8;border-radius:6px;"></label>
+                        <label style="font-size:0.8rem;color:var(--brown-light);">Sender line (خط فرستنده) <input id="smsFrom" value="${v('SMS_FROM')}" placeholder="50004001039294" style="width:100%;padding:6px 8px;border:1px solid #D7CCC8;border-radius:6px;"></label>
+                        <label style="grid-column:1/-1;display:flex;align-items:center;gap:0.5rem;font-size:0.9rem;color:var(--brown);"><input type="checkbox" id="smsStaffEnabled" ${on('SMS_STAFF_ENABLED')?'checked':''}> Also SMS staff on new order (optional — Telegram already covers this)</label>
+                        <label style="font-size:0.8rem;color:var(--brown-light);">Staff phone (for staff SMS / test) <input id="smsStaffPhone" value="${v('SMS_STAFF_PHONE')}" placeholder="09121234567" style="width:100%;padding:6px 8px;border:1px solid #D7CCC8;border-radius:6px;"></label>
+                    </div>
+                    <div style="display:flex;gap:0.5rem;margin-top:0.75rem;flex-wrap:wrap;">
+                        <button class="btn btn-primary btn-sm" onclick="saveSms()">Save</button>
+                        <button class="btn btn-gray btn-sm" onclick="testSms()">Send test to staff phone</button>
+                    </div>
+                    <div id="smsMsg" style="font-size:0.85rem;margin-top:0.5rem;display:none;"></div>
+                    <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.6rem;line-height:1.7;">Sample receipt:<br><span style="font-family:monospace;background:var(--cream);display:inline-block;padding:0.5rem 0.75rem;border-radius:8px;margin-top:0.3rem;white-space:pre-line;">☕ کافه ری‌را<br>━━━━━━━━━━━<br>✅ سفارش #۱۲۳ ثبت و تایید شد<br>🧾 مبلغ: ۴۵,۰۰۰ ت<br>🌹 از انتخاب شما سپاسگزاریم<br>لغو11</span></div>
+                </div>`;
+            } catch (e) { el.innerHTML = '<div class="empty"><div class="icon">⚠️</div><p>Failed to load SMS panel</p></div>'; }
+        }
+        async function saveSms() {
+            const msg = document.getElementById('smsMsg');
+            msg.style.display = 'none';
+            const body = {
+                SMS_ENABLED: document.getElementById('smsEnabled').checked ? '1' : '0',
+                SMS_KEY: document.getElementById('smsKey').value.trim(),
+                SMS_FROM: document.getElementById('smsFrom').value.trim(),
+                SMS_STAFF_ENABLED: document.getElementById('smsStaffEnabled').checked ? '1' : '0',
+                SMS_STAFF_PHONE: document.getElementById('smsStaffPhone').value.trim(),
+            };
+            try { await API.put('/api/sms/config', body); msg.textContent = 'Saved.'; msg.style.color = '#2e7d32'; msg.style.display = 'block'; }
+            catch (e) { msg.textContent = (e.message || 'Save failed'); msg.style.color = '#c62828'; msg.style.display = 'block'; }
+        }
+        async function testSms() {
+            const msg = document.getElementById('smsMsg');
+            msg.style.display = 'none';
+            const to = document.getElementById('smsStaffPhone').value.trim();
+            if (!to) { msg.textContent = 'Enter a staff phone first.'; msg.style.color = '#c62828'; msg.style.display = 'block'; return; }
+            try { await API.post('/api/sms/test', { to }); msg.textContent = 'Test SMS sent to ' + to + '.'; msg.style.color = '#2e7d32'; msg.style.display = 'block'; }
+            catch (e) { msg.textContent = (e.message || 'Test failed'); msg.style.color = '#c62828'; msg.style.display = 'block'; }
+        }
+
+        // --- Staff Center ---
+        async function loadStaff() {
+            const el = document.getElementById('staffContent');
+            el.innerHTML = '<div class="empty"><div class="icon">⏳</div><p>Loading staff…</p></div>';
+            try {
+                const rows = await API.get('/api/staff');
+                const roleOpts = ['waiter','barista','kitchen','cashier','manager'].map(r => `<option value="${r}">${r}</option>`).join('');
+                let html = `<div class="sales-card">
+                    <h3>Add staff</h3>
+                    <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:0.5rem;align-items:end;margin-top:0.75rem;">
+                        <label style="font-size:0.8rem;color:var(--brown-light);">Name<input id="stName" style="width:100%;padding:6px 8px;border:1px solid #D7CCC8;border-radius:6px;" placeholder="e.g. Alex"></label>
+                        <label style="font-size:0.8rem;color:var(--brown-light);">Role<select id="stRole" style="width:100%;padding:6px 8px;border:1px solid #D7CCC8;border-radius:6px;">${roleOpts}</select></label>
+                        <label style="font-size:0.8rem;color:var(--brown-light);">PIN<input id="stPin" style="width:100%;padding:6px 8px;border:1px solid #D7CCC8;border-radius:6px;" placeholder="e.g. ab1234"></label>
+                        <button class="btn btn-primary btn-sm" onclick="createStaff()">Add</button>
+                    </div>
+                    <div id="staffAddErr" style="color:#c62828;font-size:0.85rem;margin-top:0.4rem;display:none;"></div>
+                </div>`;
+                if (rows.length === 0) {
+                    html += '<div class="empty" style="margin-top:1rem;"><p>No staff yet</p></div>';
+                } else {
+                    html += `<div class="table-wrap" style="margin-top:1rem;"><table><thead><tr><th>Name</th><th>Role</th><th>PIN</th><th>Active</th><th></th></tr></thead><tbody>` +
+                        rows.map(s => `<tr>
+                            <td><input data-id="${s.id}" data-field="name" value="${s.name}" onchange="saveStaff(${s.id},'name',this.value)" style="width:140px;padding:4px 6px;border:1px solid #D7CCC8;border-radius:6px;"></td>
+                            <td><select data-id="${s.id}" onchange="saveStaff(${s.id},'role',this.value)" style="padding:4px 6px;border:1px solid #D7CCC8;border-radius:6px;">${['waiter','barista','kitchen','cashier','manager'].map(r => `<option value="${r}" ${r===s.role?'selected':''}>${r}</option>`).join('')}</select></td>
+                            <td><input data-id="${s.id}" data-field="pin" value="${s.pin}" onchange="saveStaff(${s.id},'pin',this.value)" style="width:110px;padding:4px 6px;border:1px solid #D7CCC8;border-radius:6px;"></td>
+                            <td><label style="display:flex;align-items:center;gap:0.35rem;"><input type="checkbox" ${s.is_active?'checked':''} onchange="saveStaff(${s.id},'is_active',this.checked)"> active</label></td>
+                            <td><div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                                <button class="btn btn-gray btn-sm" onclick="openStaffStats(${s.id},'${s.name.replace(/'/g,"\\'")}')">Results</button>
+                                <button class="btn btn-danger-outline btn-sm" onclick="removeStaff(${s.id})">Remove</button>
+                            </div></td>
+                        </tr>`).join('') + `</tbody></table></div><div id="staffStatsBox" style="margin-top:1rem;"></div>`;
+                }
+                el.innerHTML = html;
+            } catch (e) {
+                el.innerHTML = '<div class="empty"><div class="icon">⚠️</div><p>Failed to load staff</p></div>';
+            }
+        }
+        async function createStaff() {
+            const name = document.getElementById('stName').value.trim();
+            const role = document.getElementById('stRole').value;
+            const pin = document.getElementById('stPin').value.trim();
+            const err = document.getElementById('staffAddErr');
+            err.style.display = 'none';
+            if (!name || !pin) { err.textContent = 'Name and PIN required.'; err.style.display = 'block'; return; }
+            try { await API.post('/api/staff', { name, role, pin }); loadStaff(); }
+            catch (e) { err.textContent = (e.message || 'Failed to add staff.'); err.style.display = 'block'; }
+        }
+        async function saveStaff(id, field, value) {
+            const body = {}; body[field] = value;
+            try { await API.patch('/api/staff/' + id, body); }
+            catch (e) { alert(e.message || 'Save failed'); loadStaff(); }
+        }
+        async function removeStaff(id) {
+            if (!confirm('Remove this staff member? (deactivates)')) return;
+            await API.del('/api/staff/' + id); loadStaff();
+        }
+        async function openStaffStats(id, name) {
+            const box = document.getElementById('staffStatsBox');
+            box.innerHTML = '<div class="sales-card"><div class="empty"><div class="icon">⏳</div><p>Loading results for ' + name + '…</p></div></div>';
+            try {
+                const s = await API.get('/api/staff/' + id + '/stats?days=7');
+                const mx = Math.max(...s.history.map(x => x.revenue), 1);
+                const chart = s.history.map(x => {
+                    const n = Math.round(x.revenue / mx * 10);
+                    return `<div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.3rem;">
+                        <span style="width:6.5rem;color:var(--brown-light);font-size:0.85rem;">${x.date}</span>
+                        <span style="color:var(--brown);letter-spacing:1px;">${'█'.repeat(n)}${' '.repeat(10-n)}</span>
+                        <span style="font-weight:600;">${formatCurrency(x.revenue)}</span>
+                        <span style="color:var(--brown-light);font-size:0.8rem;">(${x.orders} orders)</span>
+                    </div>`;
+                }).join('');
+                box.innerHTML = `<div class="sales-card">
+                    <h3>${s.staff.name} (${s.staff.role}) — last 7 days</h3>
+                    <div style="display:flex;gap:2rem;margin:0.5rem 0 1rem;flex-wrap:wrap;">
+                        <div><div style="font-size:1.6rem;font-weight:700;color:var(--brown);">${s.total_orders}</div><div style="font-size:0.8rem;color:var(--brown-light);">Orders</div></div>
+                        <div><div style="font-size:1.6rem;font-weight:700;color:var(--brown);">${formatCurrency(s.total_revenue)}</div><div style="font-size:0.8rem;color:var(--brown-light);">Revenue</div></div>
+                    </div>
+                    <div style="font-size:0.85rem;color:var(--brown-light);margin-bottom:0.4rem;">Daily (Tehran, UTC rule of /api/daily-sales)</div>
+                    ${chart || '<div class="empty"><p>No activity</p></div>'}
+                </div>`;
+            } catch (e) { box.innerHTML = '<div class="sales-card"><div class="empty"><div class="icon">⚠️</div><p>Failed to load results</p></div></div>'; }
+        }
+
+        async function loadStock() {
+            const search = (document.getElementById('stockSearch')?.value || '').toLowerCase();
+            const items = await API.get('/api/inventory');
+            const filtered = search ? items.filter(i => i.name.toLowerCase().includes(search) || i.category.toLowerCase().includes(search)) : items;
+            const el = document.getElementById('stockContent');
+            const lowStock = items.filter(i => i.low_stock);
+
+            let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
+                <div class="form-group" style="margin:0;max-width:250px;">
+                    <input type="text" id="stockSearch" placeholder="Search stock..." value="${search}" oninput="loadStock()">
+                </div>
+                <a href="/inventory" class="btn btn-primary btn-sm">Full Stock Manager</a>
+            </div>`;
+
+            if (lowStock.length > 0 && !search) {
+                html += `<div class="card" style="border-left:4px solid #E53935;margin-bottom:1rem;">
+                    <h3 style="color:#E53935;margin-bottom:0.5rem;">⚠️ Low Stock Alert (${lowStock.length} items)</h3>
+                    ${lowStock.map(i => `<div class="sales-item-row"><span class="name">${i.name}</span><span class="qty" style="color:#E53935;">${i.quantity} ${i.unit}</span></div>`).join('')}
+                </div>`;
+            }
+
+            if (filtered.length === 0) {
+                html += '<div class="empty"><p>No items found</p></div>';
+                el.innerHTML = html;
+                return;
+            }
+
+            const categories = {};
+            filtered.forEach(i => {
+                if (!categories[i.category]) categories[i.category] = [];
+                categories[i.category].push(i);
+            });
+
+            const catLabels = { coffee: '☕ Coffee & Tea', milk: '🥛 Milk & Dairy', syrups: '🍯 Syrups', food_supplies: '🥫 Food Supplies', packaging: '📦 Packaging', cleaning: '🧹 Cleaning', other: '📋 Other' };
+
+            for (const [cat, catItems] of Object.entries(categories)) {
+                html += `<div class="subcategory-title">${catLabels[cat] || cat}</div>`;
+                for (const item of catItems) {
+                    html += `<div class="menu-price-row" style="border-left: 3px solid ${item.low_stock ? '#E53935' : 'var(--green)'};">
+                        <div style="flex:1;"><strong>${item.name}</strong><div style="font-size:0.8rem;color:var(--brown-light);">${item.quantity} ${item.unit}</div></div>
+                    </div>`;
+                }
+            }
+
+            el.innerHTML = html;
+        }
+
+        async function loadArchive() {
+            const orders = await API.get('/api/archive');
+            const el = document.getElementById('archiveOrders');
+            if (orders.length === 0) { el.innerHTML = '<div class="empty"><p>No archived orders yet</p></div>'; return; }
+            // Tehran day grouping like analytics: OFFSET +0330
+            const OFFSET_MS = 3.5 * 3600 * 1000;
+            const toTehranDay = (iso) => {
+                const d = new Date(iso);
+                const t = new Date(d.getTime() + OFFSET_MS);
+                // use UTC parts of the shifted date as Tehran calendar day
+                return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()));
+            };
+            const fmtDay = (d) => d.toISOString().slice(0, 10);
+            const fmtMonth = (d) => `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}`;
+            const monthLabel = (ym) => { const [y,m]=ym.split('-').map(Number); return new Date(Date.UTC(y,m-1,1)).toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'}); };
+            // group by day (Tehran)
+            const byDay = {};
+            for (const o of orders) {
+                const day = fmtDay(toTehranDay(o.closed_at));
+                (byDay[day] = byDay[day] || []).push(o);
+            }
+            const daysSorted = Object.keys(byDay).sort().reverse();
+            // group days into months
+            const byMonth = {};
+            for (const day of daysSorted) byMonth[fmtMonth(new Date(day))] = (byMonth[fmtMonth(new Date(day))] || []).concat([day]);
+            const monthsSorted = Object.keys(byMonth).sort().reverse();
+            const monthStats = {};
+            for (const m of monthsSorted) {
+                let cnt=0, rev=0;
+                for (const day of byMonth[m]) for (const o of byDay[day]) { cnt++; rev += Number(o.total_price||0); }
+                monthStats[m]={cnt,rev};
+            }
+            const renderRows = (arr) => arr.map(o => `
+                <tr>
+                    <td style="font-family:'BBadr',sans-serif;">${formatTime(o.closed_at)}</td>
+                    <td style="font-family:'BBadr',sans-serif;">${o.table_number}</td>
+                    <td style="font-family:'BBadr',sans-serif;">${o.items.map(i => `${i.name} x${i.quantity}`).join(', ')}</td>
+                    <td style="font-family:'BTitr',sans-serif;font-weight:700;">${formatCurrency(o.total_price)}</td>
+                    <td><button class="btn btn-danger-outline btn-sm" onclick="deleteArchiveItem(${o.id})">Delete</button></td>
+                </tr>`).join('');
+            el.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                    <div style="font-size:0.85rem;color:var(--brown-light);font-family:'BBadr',sans-serif;">${orders.length} archived</div>
+                    <button class="btn btn-danger btn-sm" onclick="clearArchive()">Clear All Archive</button>
+                </div>
+                ${monthsSorted.map(m => `
+                    <div class="sales-card" style="margin-bottom:0.75rem;">
+                        <div onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+                            <div><strong style="font-family:'BTitr',sans-serif;font-weight:700;">${monthLabel(m)}</strong> <span style="color:var(--brown-light);font-weight:400;font-family:'BTitr',sans-serif;">· ${monthStats[m].cnt} orders · ${formatCurrency(monthStats[m].rev)}</span></div>
+                            <span style="color:var(--brown-light);">▾</span>
+                        </div>
+                        <div style="display:none;margin-top:0.75rem;border-top:1px solid #EFEBE9;padding-top:0.6rem;">
+                            ${byMonth[m].map(day => {
+                                const arr = byDay[day];
+                                const rev = arr.reduce((s,o)=>s+Number(o.total_price||0),0);
+                                return `<div style="margin-bottom:0.6rem;">
+                                    <div onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:var(--cream);border-radius:8px;padding:0.45rem 0.6rem;">
+                                        <span style="font-family:'BTitr',sans-serif;font-weight:700;">${day} <span style="color:var(--brown-light);">· ${arr.length} · ${formatCurrency(rev)}</span></span>
+                                        <span style="color:var(--brown-light);">▾</span>
+                                    </div>
+                                    <div style="display:none;margin-top:0.4rem;" class="table-wrap"><table><thead><tr><th style="font-family:'BBadr',sans-serif;">Time</th><th style="font-family:'BBadr',sans-serif;">Table</th><th style="font-family:'BBadr',sans-serif;">Items</th><th style="font-family:'BBadr',sans-serif;">Total</th><th></th></tr></thead><tbody>${renderRows(arr)}</tbody></table></div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        async function deleteArchiveItem(id) {
+            if (!confirm('Delete this archived order?')) return;
+            await API.del(`/api/archive/${id}`);
+            loadArchive();
+        }
+
+        async function clearArchive() {
+            if (!confirm('Delete ALL archived orders? This cannot be undone.')) return;
+            const orders = await API.get('/api/archive');
+            for (const o of orders) await API.del(`/api/archive/${o.id}`);
+            loadArchive();
+        }
+
+        async function loadMenu() {
+            const search = document.getElementById('menuSearch').value.toLowerCase();
+            const items = await API.get('/api/menu');
+            const el = document.getElementById('menuList');
+            const filtered = search ? items.filter(i => i.name.toLowerCase().includes(search) || (i.name_fa && i.name_fa.includes(search)) || i.subcategory.toLowerCase().includes(search)) : items;
+            let html = '';
+            let lastSub = '';
+            for (const item of filtered) {
+                if (item.subcategory !== lastSub) {
+                    lastSub = item.subcategory;
+                    html += `<div class="subcategory-title">${item.subcategory} (${item.category === 'drink' ? 'Bar' : 'Kitchen'})</div>`;
+                }
+                const displayName = item.name_fa ? item.name + ' | ' + item.name_fa : item.name;
+                const imgThumb = item.image ? `<img src="/static/menu-images/${item.image}" style="width:40px;height:40px;border-radius:6px;object-fit:cover;margin-left:0.5rem;" onerror="this.style.display='none'">` : '';
+                html += `
+                    <div class="menu-price-row" style="align-items:center;">
+                        ${imgThumb}
+                        <span class="menu-price-name" style="flex:1;">${displayName}</span>
+                        <div class="menu-price-input">
+                            <input type="number" id="price-${item.id}" value="${item.price}" min="0" step="10" style="width:80px;">
+                            <span class="currency-label">T</span>
+                            <button class="btn btn-primary btn-sm" onclick="savePrice(${item.id})">Save</button>
+                            <button class="btn btn-gray btn-sm" onclick="editItem(${item.id})">Edit</button>
+                            <button class="btn btn-danger-outline btn-sm" onclick="deleteMenuItem(${item.id})">Del</button>
+                        </div>
+                    </div>
+                `;
+            }
+            el.innerHTML = html || '<div class="empty"><p>No items found</p></div>';
+        }
+
+        async function savePrice(id) {
+            const input = document.getElementById(`price-${id}`);
+            const price = parseFloat(input.value);
+            if (isNaN(price) || price < 0) return alert('Enter a valid price');
+            const res = await API.patch(`/api/menu/${id}`, { price });
+            if (res.ok) {
+                input.style.borderColor = 'var(--green)';
+                input.style.background = '#E8F5E9';
+                setTimeout(() => { input.style.borderColor = ''; input.style.background = ''; }, 1000);
+            }
+        }
+
+        function showAddItemModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.id = 'menuItemModal';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width:450px;">
+                    <h2 style="color:var(--brown);">Add Menu Item</h2>
+                    <div class="form-group"><label>English Name</label><input type="text" id="newName" placeholder="e.g. Espresso"></div>
+                    <div class="form-group"><label>Persian Name</label><input type="text" id="newNameFa" placeholder="e.g. اسپرسو"></div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                        <div class="form-group"><label>Category</label><select id="newCategory"><option value="drink">Drink</option><option value="food">Food</option></select></div>
+                        <div class="form-group"><label>Subcategory</label><input type="text" id="newSubcategory" placeholder="e.g. Coffee"></div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                        <div class="form-group"><label>Price (T)</label><input type="number" id="newPrice" min="0" step="10"></div>
+                        <div class="form-group"><label>Description</label><input type="text" id="newDescription" placeholder="Short desc"></div>
+                    </div>
+                    <div class="form-group"><label>Image</label><input type="file" id="newImage" accept="image/*" onchange="previewNewImage(event)"></div>
+                    <div id="newImagePreview" style="text-align:center;margin-bottom:0.5rem;"></div>
+                    <div class="pin-actions" style="margin-top:1rem;">
+                        <button class="btn btn-gray" onclick="document.getElementById('menuItemModal').remove()">Cancel</button>
+                        <button class="btn btn-primary" onclick="addMenuItem()">Add Item</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function previewNewImage(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                document.getElementById('newImagePreview').innerHTML = '<img src="'+ev.target.result+'" style="max-height:120px;border-radius:8px;">';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function addMenuItem() {
+            const data = {
+                name: document.getElementById('newName').value.trim(),
+                name_fa: document.getElementById('newNameFa').value.trim(),
+                category: document.getElementById('newCategory').value,
+                subcategory: document.getElementById('newSubcategory').value.trim(),
+                price: parseFloat(document.getElementById('newPrice').value) || 0,
+                description: document.getElementById('newDescription').value.trim()
+            };
+            if (!data.name) return alert('Enter item name');
+            if (data.price <= 0) return alert('Enter valid price');
+            // Upload image if selected
+            const fileInput = document.getElementById('newImage');
+            if (fileInput && fileInput.files.length > 0) {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                const uploadRes = await fetch('/api/upload-menu-image', { method: 'POST', body: formData });
+                const uploadData = await uploadRes.json();
+                if (uploadData.ok) data.image = uploadData.filename;
+            }
+            const res = await API.post('/api/menu', data);
+            if (res.ok) {
+                document.getElementById('menuItemModal').remove();
+                loadMenu();
+            } else {
+                alert('Error: ' + (res.detail || 'Could not add item'));
+            }
+        }
+
+        async function editItem(id) {
+            const items = await API.get('/api/menu');
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.id = 'menuItemModal';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width:450px;">
+                    <h2 style="color:var(--brown);">Edit Menu Item</h2>
+                    <div class="form-group"><label>English Name</label><input type="text" id="editName" value="${item.name}"></div>
+                    <div class="form-group"><label>Persian Name</label><input type="text" id="editNameFa" value="${item.name_fa || ''}"></div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                        <div class="form-group"><label>Category</label><select id="editCategory"><option value="drink" ${item.category==='drink'?'selected':''}>Drink</option><option value="food" ${item.category==='food'?'selected':''}>Food</option></select></div>
+                        <div class="form-group"><label>Subcategory</label><input type="text" id="editSubcategory" value="${item.subcategory}"></div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                        <div class="form-group"><label>Price (T)</label><input type="number" id="editPrice" value="${item.price}" min="0" step="10"></div>
+                        <div class="form-group"><label>Description</label><input type="text" id="editDescription" value="${item.description || ''}"></div>
+                    </div>
+                    <div class="form-group"><label>Image</label><input type="file" id="editImage" accept="image/*" onchange="previewEditImage(event)"></div>
+                    <div id="editImagePreview" style="text-align:center;margin-bottom:0.5rem;">${item.image ? '<img src="/static/menu-images/'+item.image+'" style="max-height:120px;border-radius:8px;object-fit:cover;">' : '<span style="color:#999;font-size:0.85rem;">No image</span>'}</div>
+                    ${item.image ? '<div style="text-align:center;margin-bottom:0.5rem;"><button class="btn btn-danger-outline btn-sm" onclick="removeItemImage('+id+')">Remove Image</button></div>' : ''}
+                    <div class="pin-actions" style="margin-top:1rem;">
+                        <button class="btn btn-gray" onclick="document.getElementById('menuItemModal').remove()">Cancel</button>
+                        <button class="btn btn-primary" onclick="updateMenuItem(${id})">Save Changes</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function previewEditImage(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                document.getElementById('editImagePreview').innerHTML = '<img src="'+ev.target.result+'" style="max-height:120px;border-radius:8px;">';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function removeItemImage(id) {
+            const res = await API.put('/api/menu/' + id, { image: '' });
+            if (res.ok) { document.getElementById('menuItemModal').remove(); loadMenu(); }
+        }
+
+        async function updateMenuItem(id) {
+            const items = await API.get('/api/menu');
+            const cur = items.find(i => i.id === id);
+            const data = {
+                name: document.getElementById('editName').value.trim(),
+                name_fa: document.getElementById('editNameFa').value.trim(),
+                category: document.getElementById('editCategory').value,
+                subcategory: document.getElementById('editSubcategory').value.trim(),
+                price: parseFloat(document.getElementById('editPrice').value) || 0,
+                description: document.getElementById('editDescription').value.trim(),
+                image: (cur && cur.image) || ''
+            };
+            if (!data.name) return alert('Enter item name');
+            // Upload new image if selected (mirrors addMenuItem; without this
+            // the PUT below saves image:'' and silently wipes the photo)
+            const fileInput = document.getElementById('editImage');
+            if (fileInput && fileInput.files.length > 0) {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                const uploadRes = await fetch('/api/upload-menu-image', { method: 'POST', body: formData });
+                const uploadData = await uploadRes.json();
+                if (uploadData.ok) data.image = uploadData.filename;
+            }
+            const res = await API.put(`/api/menu/${id}`, data);
+            if (res.ok) {
+                document.getElementById('menuItemModal').remove();
+                loadMenu();
+            } else {
+                alert('Error: ' + (res.detail || 'Could not update item'));
+            }
+        }
+
+        async function deleteMenuItem(id) {
+            if (!confirm('Delete this menu item?')) return;
+            const res = await API.del(`/api/menu/${id}`);
+            if (res.ok) loadMenu();
+        }
+
+        async function updateStatus(id, status) {
+            await API.patch(`/api/orders/${id}`, { status });
+            loadOrders();
+            loadStats();
+        }
+
+        async function stationAction(id, side, status) {
+            await API.patch(`/api/orders/${id}/station`, { side, status });
+            loadOrders();
+            loadStats();
+        }
+
+        async function closeOrder(id) {
+            if (!confirm('Close this order and mark as paid?')) return;
+            const res = await API.post(`/api/orders/${id}/close`, { closed_by: 'manager' });
+            if (res && res.ok) {
+                loadOrders();
+                loadStats();
+            } else {
+                alert('Error: ' + (res?.detail || 'Could not close order'));
+            }
+        }
+
+
+                async function endDay() {
+            const sales = await API.get('/api/daily-sales');
+            const inventory = await API.get('/api/inventory');
+            const lowStock = inventory.filter(i => i.low_stock);
+
+            let summary = 'END OF DAY REPORT\n';
+            summary += '━━━━━━━━━━━━━━━━━━━━━━━\n';
+            summary += 'Date: ' + new Date().toLocaleDateString() + '\n\n';
+            summary += 'REVENUE\n';
+            summary += 'Total: ' + formatCurrency(sales.total_revenue) + '\n';
+            summary += 'Orders: ' + sales.total_orders + '\n';
+            summary += 'Drinks: ' + formatCurrency(sales.drink_revenue) + '\n';
+            summary += 'Food: ' + formatCurrency(sales.food_revenue) + '\n\n';
+
+            if (sales.top_items.length > 0) {
+                summary += 'TOP ITEMS\n';
+                sales.top_items.slice(0, 5).forEach(function(item, i) {
+                    summary += (i+1) + '. ' + item.name + ' x' + item.quantity + '\n';
+                });
+                summary += '\n';
+            }
+
+            if (lowStock.length > 0) {
+                summary += 'LOW STOCK ALERTS\n';
+                lowStock.forEach(function(i) {
+                    summary += '• ' + i.name + ': ' + i.quantity + ' ' + i.unit + '\n';
+                });
+            }
+
+            if (confirm(summary + '\nPrint report?')) {
+                printEndOfDayReport(sales, lowStock);
+            }
+        }
+
+function printEndOfDayReport(sales, lowStock) {
+            var now = new Date();
+            var dateStr = now.toLocaleDateString('en-US', { timeZone: 'Asia/Tehran', year: 'numeric', month: 'short', day: 'numeric' });
+            var timeStr = now.toLocaleTimeString('en-US', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hour12: false });
+
+            var itemsHtml = '';
+            if (sales.top_items.length > 0) {
+                itemsHtml = '<div class="section"><div class="section-title">TOP ITEMS</div>';
+                sales.top_items.forEach(function(item, i) {
+                    itemsHtml += '<div class="row"><span>' + (i+1) + '. ' + item.name + '</span><span>x' + item.quantity + ' (' + formatCurrency(item.revenue) + ')</span></div>';
+                });
+                itemsHtml += '</div>';
+            }
+
+            var stockHtml = '';
+            if (lowStock.length > 0) {
+                stockHtml = '<div class="section"><div class="section-title">LOW STOCK ALERTS</div>';
+                lowStock.forEach(function(i) {
+                    stockHtml += '<div class="row"><span>• ' + i.name + '</span><span>' + i.quantity + ' ' + i.unit + '</span></div>';
+                });
+                stockHtml += '</div>';
+            }
+
+            var html = '<!DOCTYPE html><html><head><title>End of Day</title>';
+            html += '<style>*{margin:0;padding:0;box-sizing:border-box;}body{font-family:"Courier New",monospace;padding:10mm;font-size:11px;}';
+            html += 'h1{text-align:center;font-size:16px;margin-bottom:10px;border-bottom:2px dashed #000;padding-bottom:8px;}';
+            html += '.row{display:flex;justify-content:space-between;padding:2px 0;}.section{margin:10px 0;}';
+            html += '.section-title{font-weight:bold;font-size:12px;border-bottom:1px solid #000;padding-bottom:3px;margin-bottom:5px;}';
+            html += '.total{font-size:14px;font-weight:bold;border-top:2px solid #000;margin-top:8px;padding-top:8px;}';
+            html += '.footer{text-align:center;margin-top:15px;border-top:2px dashed #000;padding-top:8px;font-size:10px;color:#555;}';
+            html += '</style></head><body>';
+            html += '<h1>CAFE - END OF DAY</h1>';
+            html += '<div class="row"><span>Date:</span><span>' + dateStr + '</span></div>';
+            html += '<div class="row"><span>Time:</span><span>' + timeStr + '</span></div>';
+            html += '<div class="section"><div class="section-title">REVENUE</div>';
+            html += '<div class="row"><span>Total Revenue</span><span style="font-weight:bold;">' + formatCurrency(sales.total_revenue) + '</span></div>';
+            html += '<div class="row"><span>Orders Paid</span><span>' + sales.total_orders + '</span></div>';
+            html += '<div class="row"><span>Bar (Drinks)</span><span>' + formatCurrency(sales.drink_revenue) + '</span></div>';
+            html += '<div class="row"><span>Kitchen (Food)</span><span>' + formatCurrency(sales.food_revenue) + '</span></div></div>';
+            html += itemsHtml + stockHtml;
+            html += '<div class="total"><div class="row"><span>TOTAL REVENUE</span><span>' + formatCurrency(sales.total_revenue) + '</span></div></div>';
+            html += '<div class="footer"><p>Cafe Order Router</p><p>Generated automatically</p></div>';
+            html += '<script>window.onload=function(){window.print();}<\/script>';
+html += '</body></html>';
+
+            var w = window.open('', '_blank', 'width=400,height=600');
+            if (w) {
+                w.document.write(html);
+                w.document.close();
+            }
+        }
+
+        requestNotificationPermission();
+
+        // --- Manager: New Order ---
+        let mgrMenu = [];
+        let mgrCart = {};
+        let mgrSelectedSyrup = '';
+        const MGR_COFFEE_SUBCATS = ['Coffee & Hot Drinks', 'Tea & Herbal Tea'];
+
+        async function mgrInitMenu() {
+            if (mgrMenu.length === 0) mgrMenu = await API.get('/api/menu');
+            mgrRenderMenu();
+        }
+
+        function mgrFilterMenu() { mgrRenderMenu(); }
+
+        function mgrRenderMenu() {
+            const search = (document.getElementById('mgrSearchInput')?.value || '').toLowerCase();
+            const container = document.getElementById('mgrMenuContainer');
+            const drinks = mgrMenu.filter(i => i.category === 'drink');
+            const food = mgrMenu.filter(i => i.category === 'food');
+            let html = '<div class="category-title">☕ Drinks</div>';
+            for (const sub of [...new Set(drinks.map(i => i.subcategory))]) {
+                const items = drinks.filter(i => i.subcategory === sub && (search === '' || i.name.toLowerCase().includes(search)));
+                if (items.length === 0) continue;
+                html += '<div class="subcategory-title">' + sub + '</div>';
+                html += '<div class="menu-grid">' + items.map(mgrItemCard).join('') + '</div>';
+            }
+            html += '<div class="category-title">🍔 Food</div>';
+            for (const sub of [...new Set(food.map(i => i.subcategory))]) {
+                const items = food.filter(i => i.subcategory === sub && (search === '' || i.name.toLowerCase().includes(search)));
+                if (items.length === 0) continue;
+                html += '<div class="subcategory-title">' + sub + '</div>';
+                html += '<div class="menu-grid">' + items.map(mgrItemCard).join('') + '</div>';
+            }
+            container.innerHTML = html;
+        }
+
+        function mgrItemCard(item) {
+            const qty = mgrCart[item.id] || 0;
+            if (qty > 0) {
+                return '<div class="menu-item selected"><div class="name">' + item.name + '</div><div class="price">' + formatCurrency(item.price) + '</div>' +
+                    '<div class="qty-controls"><button class="qty-btn" onclick="event.stopPropagation();mgrChangeQty(' + item.id + ',-1)">-</button>' +
+                    '<span class="qty-value">' + qty + '</span>' +
+                    '<button class="qty-btn" onclick="event.stopPropagation();mgrChangeQty(' + item.id + ',1)">+</button></div></div>';
+            }
+            return '<div class="menu-item" onclick="mgrChangeQty(' + item.id + ',1)"><div class="name">' + item.name + '</div><div class="price">' + formatCurrency(item.price) + '</div></div>';
+        }
+
+        function mgrChangeQty(id, delta) {
+            const cur = mgrCart[id] || 0;
+            const n = cur + delta;
+            if (n <= 0) delete mgrCart[id];
+            else mgrCart[id] = Math.min(n, 9);
+            mgrRenderMenu();
+            mgrRenderSummary();
+        }
+
+        function mgrHasCoffeeInCart() {
+            return Object.keys(mgrCart).some(id => {
+                const item = mgrMenu.find(m => m.id == id);
+                return item && MGR_COFFEE_SUBCATS.includes(item.subcategory);
+            });
+        }
+
+        function mgrSetSyrup(syrup) {
+            mgrSelectedSyrup = syrup;
+            document.querySelectorAll('.syrup-chip').forEach(c => c.classList.remove('selected'));
+            if (syrup) document.getElementById('mgrSyrup-' + syrup.toLowerCase()).classList.add('selected');
+            else document.getElementById('mgrSyrup-none').classList.add('selected');
+            mgrRenderSummary();
+        }
+
+        function mgrRenderSummary() {
+            const summary = document.getElementById('mgrOrderSummary');
+            const items = Object.entries(mgrCart);
+            if (items.length === 0) { summary.style.display = 'none'; return; }
+            summary.style.display = 'block';
+            const ss = document.getElementById('mgrSyrupSection');
+            if (mgrHasCoffeeInCart()) ss.style.display = 'block';
+            else { ss.style.display = 'none'; mgrSelectedSyrup = ''; }
+            let total = 0, html = '';
+            for (const [id, qty] of items) {
+                const item = mgrMenu.find(m => m.id == id);
+                if (!item) continue;
+                const sub = item.price * qty;
+                total += sub;
+                const sn = (MGR_COFFEE_SUBCATS.includes(item.subcategory) && mgrSelectedSyrup) ? ' <span style="color:var(--orange);font-size:0.8rem;">+ ' + mgrSelectedSyrup + '</span>' : '';
+                html += '<li style="display:flex;justify-content:space-between;padding:0.3rem 0;"><span>' + item.name + ' x' + qty + sn + '</span><span>' + formatCurrency(sub) + '</span></li>';
+            }
+            document.getElementById('mgrSummaryItems').innerHTML = html;
+            document.getElementById('mgrOrderTotalDisplay').textContent = 'Total: ' + formatCurrency(total);
+        }
+
+        async function mgrSubmitOrder() {
+            const table = document.getElementById('mgrTableNumber').value;
+            if (!table) return alert('Please select a table');
+            const items = Object.entries(mgrCart).map(([id, qty]) => ({ menu_item_id: parseInt(id), quantity: qty }));
+            if (items.length === 0) return alert('Please add items');
+            let notes = document.getElementById('mgrNotes').value.trim();
+            if (mgrSelectedSyrup && mgrHasCoffeeInCart()) {
+                const sn = 'Syrup: ' + mgrSelectedSyrup;
+                notes = notes ? notes + ' | ' + sn : sn;
+            }
+            await API.post('/api/orders', { table_number: table, notes, items });
+            mgrCart = {};
+            mgrSelectedSyrup = '';
+            document.getElementById('mgrTableNumber').value = '';
+            document.getElementById('mgrNotes').value = '';
+            document.getElementById('mgrSearchInput').value = '';
+            mgrRenderMenu();
+            mgrRenderSummary();
+            alert('Order sent!');
+        }
+
+        // --- Settings ---
+        async function loadSettings() {
+            const s = await API.get('/api/settings');
+            const el = document.getElementById('settingsContent');
+            el.innerHTML = `
+                <div class="card" style="max-width:500px;">
+                    <h3 style="color:var(--brown);margin-bottom:1rem;">⚙ Online Payment Settings</h3>
+                    <div class="form-group">
+                        <label>💳 Merchant Card Number</label>
+                        <input type="text" id="setMerchantCard" value="${s.merchant_card || ''}" placeholder="6219-8610-3456-7890" style="width:100%;padding:10px;border:2px solid #D7CCC8;border-radius:8px;font-family:monospace;font-size:1.1rem;letter-spacing:2px;">
+                        <div style="font-size:0.75rem;color:var(--brown-light);margin-top:0.25rem;">This is shown to customers on the payment page</div>
+                    </div>
+                    <div class="form-group">
+                        <label>👤 Account Holder Name</label>
+                        <input type="text" id="setMerchantName" value="${s.merchant_name || ''}" placeholder="کافه ریرا" style="width:100%;padding:10px;border:2px solid #D7CCC8;border-radius:8px;font-size:1rem;">
+                        <div style="font-size:0.75rem;color:var(--brown-light);margin-top:0.25rem;">Name displayed under the card number</div>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveSettings()" style="margin-top:0.5rem;">💾 Save Settings</button>
+                    <div id="settingsSaved" style="display:none;color:var(--green);font-weight:600;margin-left:1rem;">✓ Saved!</div>
+                </div>
+                <div class="card" style="max-width:500px;margin-top:1rem;">
+                    <h3 style="color:var(--brown);margin-bottom:1rem;">ℹ Info</h3>
+                    <p style="font-size:0.85rem;color:var(--brown-light);">These settings control what customers see on the online ordering payment page (rira.leroi.lol/online).</p>
+                    <p style="font-size:0.85rem;color:var(--brown-light);margin-top:0.5rem;">Changes take effect immediately — customers will see the updated card number on their next visit.</p>
+                </div>
+            `;
+        }
+
+        async function saveSettings() {
+            const data = {
+                merchant_card: document.getElementById('setMerchantCard').value.trim(),
+                merchant_name: document.getElementById('setMerchantName').value.trim(),
+            };
+            const res = await fetch('/api/settings', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data),
+            });
+            if (res.ok) {
+                const el = document.getElementById('settingsSaved');
+                el.style.display = 'inline';
+                setTimeout(() => el.style.display = 'none', 2000);
+            } else {
+                alert('Error saving settings');
+            }
+        }
+
+        // Check for low stock on load
+        async function checkLowStock() {
+            const items = await API.get('/api/inventory/low-stock');
+            if (items.length > 0) {
+                const names = items.slice(0, 3).map(i => i.name).join(', ');
+                const extra = items.length > 3 ? ` and ${items.length - 3} more` : '';
+                sendNotification('⚠️ Low Stock Alert!', `${items.length} items running low: ${names}${extra}`, 'low-stock', 'low_stock');
+            }
+        }
+        checkLowStock();
+
+        // Check for low stock every 5 minutes
+        setInterval(checkLowStock, 5 * 60 * 1000);
+
+        let _mgrRefreshPending = false;
+        function mgrRefresh() {
+            if (_mgrRefreshPending) return;
+            _mgrRefreshPending = true;
+            setTimeout(() => {
+                _mgrRefreshPending = false;
+                loadOrders();
+                loadStats();
+                if (currentTab === 'tables') loadTables();
+                if (currentTab === 'payments') loadPayments();
+            }, 300);
+        }
+        createSSE(function(event, data) {
+            if (event === 'new_order') {
+                sendNotification('🆕 New Order!', `Table ${data.table} — new order placed`, 'mgr-order-' + data.order_id, 'new_order');
+            }
+            if (event === 'payment_submitted') {
+                sendNotification('💳 Payment to Verify!', `Table ${data.table} — payment submitted`, 'payment-' + data.order_id, 'alert');
+            }
+            if (event === 'order_closed') {
+                playSound('order_paid');
+            }
+            mgrRefresh();
+        });
+        loadOrders();
+        loadStats();
+    </script>
+
+    <!-- Fun elements -->
+    <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Toggle sounds">&#x1F50A;</button>
+    <script>
+        let soundsEnabled = localStorage.getItem('mgr_sounds') !== 'false';
+        updateSoundIcon();
+        function toggleSound() {
+            soundsEnabled = !soundsEnabled;
+            localStorage.setItem('mgr_sounds', soundsEnabled);
+            updateSoundIcon();
+        }
+        function updateSoundIcon() {
+            const btn = document.getElementById('soundToggle');
+            btn.textContent = soundsEnabled ? '\u{1F50A}' : '\u{1F507}';
+            btn.classList.toggle('muted', !soundsEnabled);
+        }
+        function launchConfetti() {
+            const colors = ['#FF6B35', '#F7931E', '#4CAF50', '#2196F3', '#E91E63', '#9C27B0'];
+            for (let i = 0; i < 40; i++) {
+                const p = document.createElement('div');
+                p.className = 'confetti-piece';
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.top = '-10px';
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                p.style.width = (Math.random() * 8 + 6) + 'px';
+                p.style.height = (Math.random() * 8 + 6) + 'px';
+                p.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
+                p.style.animationDelay = (Math.random() * 0.5) + 's';
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 4000);
+            }
+        }
+        const origPS = window.playSound || function(){};
+        window.playSound = function(t) { if (soundsEnabled) origPS(t); };
+    
+    let editOrderItems = [];
+    let editOrderMenu = [];
+    async function openEditOrder(id) {
+        const order = ordersCache[id];
+        if (!order) return;
+        editOrderItems = order.items.map(i => ({ id: i.menu_item_id, name: i.name, qty: i.quantity }));
+        if (typeof mgrMenu !== 'undefined' && mgrMenu.length) editOrderMenu = mgrMenu;
+        else editOrderMenu = await API.get('/api/menu');
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.id = 'editOrderModal';
+        modal.innerHTML = `
+            <div class="modal-content" style="max-width:480px;">
+                <div class="modal-header"><h3>Edit Order #${id}</h3><button class="modal-close" onclick="closeModal('editOrderModal')">&times;</button></div>
+                <div class="modal-body">
+                    <div id="editOrderItems"></div>
+                    <div style="margin-top:0.75rem;border-top:1px dashed #D7CCC8;padding-top:0.75rem;">
+                        <label style="font-size:0.8rem;color:var(--brown-light);">Add item</label>
+                        <input type="text" id="editOrderSearch" placeholder="Search menu..." oninput="renderEditOrderAdd()" style="width:100%;padding:8px;border:1px solid #D7CCC8;border-radius:6px;margin-bottom:0.5rem;">
+                        <div id="editOrderAdd" style="max-height:160px;overflow-y:auto;"></div>
+                    </div>
+                    <div style="margin-top:0.75rem;">
+                        <label style="font-size:0.8rem;color:var(--brown-light);">Note</label>
+                        <input type="text" id="editOrderNote" value="${order.notes || ''}" placeholder="Add note..." style="width:100%;padding:8px;border:1px solid #D7CCC8;border-radius:6px;">
+                    </div>
+                    <div style="display:flex;gap:0.5rem;margin-top:1rem;justify-content:flex-end;">
+                        <button class="btn btn-gray" onclick="closeModal('editOrderModal')">Cancel</button>
+                        <button class="btn btn-blue" onclick="submitEditOrder(${id})">Save Changes</button>
+                    </div>
+                </div>
+            </div>`;
+        document.body.appendChild(modal);
+        renderEditOrderItems();
+    }
+    function renderEditOrderAdd() {
+        const box = document.getElementById('editOrderAdd');
+        if (!box) return;
+        const q = (document.getElementById('editOrderSearch').value || '').trim().toLowerCase();
+        const existing = new Set(editOrderItems.map(i => i.id));
+        const list = editOrderMenu.filter(m => m.name.toLowerCase().includes(q) && !existing.has(m.id)).slice(0, 20);
+        box.innerHTML = list.map(m => `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:6px;cursor:pointer;hover:background:#F5EDE4;" onclick="addEditOrderItem(${m.id})">
+                <span style="font-size:0.88rem;">${m.name}</span>
+                <span style="font-size:0.75rem;color:var(--gray);">${m.category}</span>
+            </div>`).join('') || '<div style="color:#999;font-size:0.8rem;padding:6px;">No matches</div>';
+    }
+    function addEditOrderItem(menuId) {
+        const m = editOrderMenu.find(x => x.id == menuId);
+        if (!m) return;
+        const found = editOrderItems.find(i => i.id == menuId);
+        if (found) found.qty += 1;
+        else editOrderItems.push({ id: m.id, name: m.name, qty: 1 });
+        renderEditOrderItems();
+        if (document.getElementById('editOrderAdd')) renderEditOrderAdd();
+    }
+    function renderEditOrderItems() {
+        const el = document.getElementById('editOrderItems');
+        if (!el) return;
+        el.innerHTML = editOrderItems.map((it, idx) => `
+            <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+                <span style="flex:1;font-size:0.9rem;">${it.name}</span>
+                <button class="qb" style="width:28px;height:28px;border-radius:6px;border:none;background:#ECEFF1;cursor:pointer;" onclick="editOrderQty(${idx},-1)">-</button>
+                <span style="min-width:24px;text-align:center;font-weight:700;">${it.qty}</span>
+                <button class="qb" style="width:28px;height:28px;border-radius:6px;border:none;background:#ECEFF1;cursor:pointer;" onclick="editOrderQty(${idx},1)">+</button>
+                <button class="qb" style="width:28px;height:28px;border-radius:6px;border:none;background:#FFEBEE;color:#C62828;cursor:pointer;" onclick="editOrderRemove(${idx})">×</button>
+            </div>`).join('');
+    }
+    function editOrderQty(idx, d) {
+        editOrderItems[idx].qty = Math.max(0, editOrderItems[idx].qty + d);
+        if (editOrderItems[idx].qty === 0) editOrderItems.splice(idx, 1);
+        renderEditOrderItems();
+        if (document.getElementById("editOrderAdd")) renderEditOrderAdd();
+    }
+    function editOrderRemove(idx) { editOrderItems.splice(idx, 1); renderEditOrderItems(); if (document.getElementById("editOrderAdd")) renderEditOrderAdd(); }
+    async function submitEditOrder(id) {
+        const note = document.getElementById('editOrderNote').value.trim();
+        const items = editOrderItems.map(it => ({ menu_item_id: it.id, quantity: it.qty }));
+        if (items.length === 0) { alert('Order must have at least one item'); return; }
+        await API.put(`/api/orders/${id}`, { items, notes: note });
+        closeModal('editOrderModal');
+        loadOrders();
+        if (typeof loadStats === 'function') loadStats();
+    }
+    function closeModal(mid) { const m = document.getElementById(mid); if (m) m.remove(); }
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accountant - Rira Cafe</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <a href="/" class="back">&larr; Back</a>
+        <h1>Accountant</h1>
+        <button class="logout" onclick="logout()">Logout</button>
+    </header>
+    <div class="container">
+        <div class="stats-row" id="stats"></div>
+
+        <div class="category-title">Accounting Modules</div>
+        <div id="modules"></div>
+
+        <div class="empty" id="emptyNote">
+            <div class="icon">&#128179;</div>
+            <p>Modules become available as each accounting feature is specified and shipped.</p>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+    <script>
+        var MODULES = [
+            { key: 'sales',     icon: '&#128176;', title: 'Sales',          note: 'Revenue by day, category, and payment method' },
+            { key: 'purchases', icon: '&#128666;', title: 'Purchases',      note: 'Supplier purchases and stock intake costs' },
+            { key: 'inventory', icon: '&#128230;', title: 'Inventory',      note: 'Stock value and cost of goods' },
+            { key: 'waste',     icon: '&#128465;', title: 'Waste',          note: 'Spoilage, spillage, and discarded stock' },
+            { key: 'expenses',  icon: '&#128179;', title: 'Expenses',       note: 'Rent, utilities, and other operating costs' },
+            { key: 'payroll',   icon: '&#128100;', title: 'Staff Salary',   note: 'Salary due, advances, and payments' },
+            { key: 'reports',   icon: '&#128202;', title: 'Reports',        note: 'Daily and monthly financial statements' },
+        ];
+
+        var READY = {};
+
+        function renderModules() {
+            var html = '';
+            MODULES.forEach(function(m) {
+                var ready = READY[m.key];
+                var action = ready
+                    ? '<a class="btn btn-primary btn-sm" href="' + ready.href + '">' + ready.label + '</a>'
+                    : '<span class="badge">Planned</span>';
+                html += '<div class="stat-card" style="text-align:left;display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:0.75rem;">'
+                    + '<div><div style="font-weight:700;color:var(--brown);">' + m.icon + ' ' + m.title + '</div>'
+                    + '<div class="label">' + m.note + '</div></div>'
+                    + '<div>' + action + '</div></div>';
+            });
+            document.getElementById('modules').innerHTML = html;
+        }
+
+        async function loadStats() {
+            var sales = await API.get('/api/daily-sales');
+            if (!sales) return;
+            document.getElementById('stats').innerHTML =
+                '<div class="stat-card"><div class="value">' + formatCurrency(sales.total_revenue) + '</div><div class="label">Revenue Today</div></div>'
+                + '<div class="stat-card"><div class="value">' + sales.total_orders + '</div><div class="label">Orders Today</div></div>'
+                + '<div class="stat-card"><div class="value">' + formatCurrency(sales.drink_revenue) + '</div><div class="label">Drinks</div></div>'
+                + '<div class="stat-card"><div class="value">' + formatCurrency(sales.food_revenue) + '</div><div class="label">Food</div></div>';
+        }
+
+        renderModules();
+        loadStats();
+    </script>
+</body>
+</html>

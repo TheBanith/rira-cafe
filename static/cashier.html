@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cashier — Payments</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <a href="/" class="back">← Back</a>
+        <h1>Cashier</h1>
+        <button class="logout" onclick="logout()">Logout</button>
+    </header>
+    <div class="container">
+        <div class="stats-row" id="stats"></div>
+
+        <div style="text-align:right;margin-bottom:1rem;">
+            <button class="btn btn-danger" onclick="endDay()">End Day / Close Cafe</button>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('payments')">Ready to Pay</div>
+            <div class="tab" onclick="switchTab('tables')">Tables</div>
+        </div>
+
+        <div id="paymentsView">
+            <div id="orders"></div>
+            <div class="empty" id="emptyState">
+                <div class="icon">💰</div>
+                <p>No orders ready for payment</p>
+            </div>
+        </div>
+
+        <div id="tablesView" style="display:none;">
+            <div id="tablesGrid"></div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+    <script>
+        var currentTab = 'payments';
+        var ordersCache = {};
+        var loadTables = renderTables('tablesGrid');
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+            event.target.classList.add('active');
+            document.getElementById('paymentsView').style.display = tab === 'payments' ? 'block' : 'none';
+            document.getElementById('tablesView').style.display = tab === 'tables' ? 'block' : 'none';
+            if (tab === 'payments') loadOrders();
+            else if (tab === 'tables') loadTables();
+        }
+
+        function loadStats() {
+            API.get('/api/stats').then(function(s) {
+                document.getElementById('stats').innerHTML =
+                    '<div class="stat-card"><div class="value">' + s.orders_today + '</div><div class="label">Orders Today</div></div>' +
+                    '<div class="stat-card"><div class="value">' + s.closed_today + '</div><div class="label">Paid Today</div></div>' +
+                    '<div class="stat-card"><div class="value">' + formatCurrency(s.revenue_today) + '</div><div class="label">Revenue Today</div></div>';
+            });
+        }
+
+        function loadOrders() {
+            API.get('/api/orders?status=ready').then(function(orders) {
+                ordersCache = {};
+                orders.forEach(function(o) { ordersCache[o.id] = o; });
+                var el = document.getElementById('orders');
+                var empty = document.getElementById('emptyState');
+                if (orders.length === 0) { el.innerHTML = ''; empty.style.display = 'block'; return; }
+                empty.style.display = 'none';
+                el.innerHTML = orders.map(function(o) {
+                    var itemsHtml = o.items.map(function(i) {
+                        return '<li><span>' + i.name + ' x' + i.quantity + '</span><span>' + formatCurrency(i.price * i.quantity) + '</span></li>';
+                    }).join('');
+                    return '<div class="order-card">' +
+                        '<div class="order-header"><span class="order-table">Table ' + o.table_number + '</span>' + statusBadge(o.status) + '</div>' +
+                        '<div class="order-items">' + itemsHtml + '</div>' +
+                        '<div class="order-total">Total: ' + formatCurrency(o.total) + '</div>' +
+                        '<div style="color:var(--gray);font-size:0.8rem;">' + formatTime(o.created_at) + '</div>' +
+                        '<div class="order-actions">' +
+                        '<button class="btn btn-blue btn-sm" onclick="printOrder(' + o.id + ')">Print</button>' +
+                        '<button class="btn btn-success" onclick="takePayment(' + o.id + ')">Take Payment</button>' +
+                        '</div></div>';
+                }).join('');
+            });
+        }
+
+        function printOrder(id) {
+            var order = ordersCache[id];
+            if (order) printReceipt(order);
+        }
+
+        function takePayment(id) {
+            var order = ordersCache[id];
+            if (!order) return alert('Order not found');
+            if (!confirm('Confirm payment of ' + formatCurrency(order.total) + '?')) return;
+            API.post('/api/orders/' + id + '/close', { closed_by: 'cashier' }).then(function(res) {
+                if (res.ok) {
+                    if (confirm('Payment recorded! Print receipt?')) {
+                        printReceipt(order, { showPayment: true, total: order.total });
+                    }
+                    loadOrders();
+                    loadStats();
+                } else {
+                    alert('Error: ' + (res.detail || 'Could not close order'));
+                }
+            });
+        }
+
+        function endDay() {
+            API.get('/api/daily-sales').then(function(sales) {
+                var summary = 'END OF DAY REPORT\n';
+                summary += '━━━━━━━━━━━━━━━━━━━━━━━\n';
+                summary += 'Date: ' + new Date().toLocaleDateString() + '\n\n';
+                summary += 'REVENUE\n';
+                summary += 'Total: ' + formatCurrency(sales.total_revenue) + '\n';
+                summary += 'Orders: ' + sales.total_orders + '\n';
+                summary += 'Drinks: ' + formatCurrency(sales.drink_revenue) + '\n';
+                summary += 'Food: ' + formatCurrency(sales.food_revenue) + '\n';
+
+                if (sales.top_items.length > 0) {
+                    summary += '\nTOP ITEMS\n';
+                    sales.top_items.slice(0, 5).forEach(function(item, i) {
+                        summary += (i+1) + '. ' + item.name + ' x' + item.quantity + '\n';
+                    });
+                }
+
+                if (confirm(summary + '\nPrint report?')) {
+                    var now = new Date();
+                    var dateStr = now.toLocaleDateString('en-US', { timeZone: 'Asia/Tehran', year: 'numeric', month: 'short', day: 'numeric' });
+                    var timeStr = now.toLocaleTimeString('en-US', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hour12: false });
+
+                    var itemsHtml = '';
+                    if (sales.top_items.length > 0) {
+                        itemsHtml = '<div class="section"><div class="section-title">TOP ITEMS</div>';
+                        sales.top_items.forEach(function(item, i) {
+                            itemsHtml += '<div class="row"><span>' + (i+1) + '. ' + item.name + '</span><span>x' + item.quantity + '</span></div>';
+                        });
+                        itemsHtml += '</div>';
+                    }
+
+                    var html = '<!DOCTYPE html><html><head><title>End of Day</title>';
+                    html += '<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:"Courier New",monospace;padding:10mm;font-size:11px}h1{text-align:center;font-size:16px;margin-bottom:10px;border-bottom:2px dashed #000;padding-bottom:8px}.row{display:flex;justify-content:space-between;padding:2px 0}.section{margin:10px 0}.section-title{font-weight:bold;border-bottom:1px solid #000;padding-bottom:3px;margin-bottom:5px}.total{font-size:14px;font-weight:bold;border-top:2px solid #000;margin-top:8px;padding-top:8px}.footer{text-align:center;margin-top:15px;border-top:2px dashed #000;padding-top:8px;font-size:10px;color:#555}</style></head><body>';
+                    html += '<h1>CAFE - END OF DAY</h1>';
+                    html += '<div class="row"><span>Date:</span><span>' + dateStr + '</span></div>';
+                    html += '<div class="row"><span>Time:</span><span>' + timeStr + '</span></div>';
+                    html += '<div class="section"><div class="section-title">REVENUE</div>';
+                    html += '<div class="row"><span>Total Revenue</span><span style="font-weight:bold;">' + formatCurrency(sales.total_revenue) + '</span></div>';
+                    html += '<div class="row"><span>Orders Paid</span><span>' + sales.total_orders + '</span></div>';
+                    html += '<div class="row"><span>Bar (Drinks)</span><span>' + formatCurrency(sales.drink_revenue) + '</span></div>';
+                    html += '<div class="row"><span>Kitchen (Food)</span><span>' + formatCurrency(sales.food_revenue) + '</span></div></div>';
+                    html += itemsHtml;
+                    html += '<div class="total"><div class="row"><span>TOTAL REVENUE</span><span>' + formatCurrency(sales.total_revenue) + '</span></div></div>';
+                    html += '<div class="footer"><p>Cafe Order Router</p><p>Generated automatically</p></div>';
+                    html += '<script>window.onload=function(){window.print();}<\/script>';
+                    html += '</body></html>';
+
+                    var w = window.open('', '_blank', 'width=400,height=600');
+                    if (w) {
+                        w.document.write(html);
+                        w.document.close();
+                    }
+                }
+            });
+        }
+
+        requestNotificationPermission();
+        createSSE(function(event, data) {
+            if (event === 'status_update' && data.status === 'ready') {
+                sendNotification('Ready for Payment!', 'Order #' + data.order_id + ' is ready to collect', 'pay-' + data.order_id, 'order_ready');
+            }
+            if (event === 'payment_submitted') {
+                sendNotification('💳 Payment to Verify!', 'Table ' + data.table + ' — online payment', 'c-payment-' + data.order_id, 'alert');
+            }
+            if (event === 'new_order') {
+                playSound('new_order');
+            }
+            if (currentTab === 'payments') loadOrders();
+            if (currentTab === 'tables') loadTables();
+            loadStats();
+        });
+        loadOrders();
+        loadStats();
+    </script>
+</body>
+</html>

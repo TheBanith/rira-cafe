@@ -1,0 +1,968 @@
+{
+  "export_date": "2026-07-24T07:22:21.602702",
+  "yesterday_date": "2026-07-23",
+  "yesterday_summary": {
+    "total_orders": 0,
+    "total_revenue": 0
+  },
+  "yesterday_orders": [],
+  "all_archive": [],
+  "menu_items": [
+    {
+      "id": 104,
+      "name": "Affogato",
+      "category": "drink",
+      "price": 270.0,
+      "is_active": true,
+      "subcategory": "Coffee & Hot Drinks"
+    },
+    {
+      "id": 101,
+      "name": "Americano",
+      "category": "drink",
+      "price": 210.0,
+      "is_active": true,
+      "subcategory": "Coffee & Hot Drinks"
+    },
+    {
+      "id": 107,
+      "name": "Cappuccino",
+      "category": "drink",
+      "price": 220.0,
+      "is_active": true,
+      "subcategory": "Coffee & Hot Drinks"
+    },
+    {
+      "id": 111,
+      "name": "Caramel Macchiato",
+      "category": "drink",
+      "price": 250.0,
+      "is_active": true,
+      "subcategory": "Coffee & Hot Drinks"
+    },
+    {
+      "id": 110,
+      "name": "Chocolate Pops",
+      "category": "drink",
+      "price": 240.0,
+      "is_active": true,
+      "subcategory": "Coffee & Hot Drinks"
+    },
+    {
+      "id": 100,
+      "name": "Cinnamon Espresso",
+      "category": "drink",
+      "price": 185.0,
+      "is_active": true,
+      "subcategory": "Coffee & Hot Drinks"
+    },
+    {
+      "id": 102,
+      "name": "Con Panna",
+      "category": "drink",
+      "price": 195.0,
+      "is_active": true,
+      "subcategory": "Coffee & Hot Drinks"
+    },
+    {
+      "id": 95,
+      "name": "Dalgona",
+      "category": "drink",
+      "price": 270.0,
+      "is_active": true,
+      "subcategory": "Coffee & Hot Drinks"
+    },
+    {
+      "id": 98,
+      "name": "Espresso",
+      "category": "drink",
+      "price": 160.0,
+      "is_active": true,
+      "subcategory": "Coffee & Hot Drinks"
+    },
+    {
+      "id": 99,
+      "name": "Espresso Romano",
+      "category": "drink",
+      "price": 185.0,
+      "is_active": true,
+      "subcategory": "Coffee & Hot Drinks"
+    },
+    {
+      "id": 103,
+      "name": "Espresso Tonic",
+      "category": "drink",
+      "price": 210.0,
+      "is_active": true,
+      "subcategory": "Coffee & Hot Drinks"
+    },
+    {
+      "id": 96,
+      "name": "Honey Long Black",
+      "category": "drink",
+      "price": 215.0,
+      "is_active": true,
+      "subcategory": "Coffee & Hot Drinks"
+    },
+    {
+      "id": 109,
+      "name": "Hot Chocolate",
+      "category": "drink",
+      "price": 250.0,
+      "is_active": true,
+      "subcategory": "Coffee & Hot Drinks"
+    },
+    {
+      "id": 108,
+      "name": "Hot Lotus",
+      "category": "drink",
+      "price": 260.0,
+      "is_active": true,
+      "subcategory": "Coffee & Hot Drinks"
+    },
+    {
+      "id": 105,
+      "name": "Latte",
+      "category": "drink",
+      "price": 240.0,
+      "is_active": true,
+      "subcategory": "Coffee & Hot Drinks"
+    },
+    {
+      "id": 106,
+      "name": "Mocha",
+      "category": "drink",
+      "price": 260.0,
+      "is_active": true,
+      "subcategory": "Coffee & Hot Drinks"
+    },
+    {
+      "id": 97,
+      "name": "White Chocolate",
+      "category": "drink",
+      "price": 260.0,
+      "is_active": true,
+      "subcategory": "Coffee & Hot Drinks"
+    },
+    {
+      "id": 133,
+      "name": "Brazilian Cake",
+      "category": "drink",
+      "price": 230.0,
+      "is_active": true,
+      "subcategory": "Desserts"
+    },
+    {
+      "id": 132,
+      "name": "Brownie",
+      "category": "drink",
+      "price": 230.0,
+      "is_active": true,
+      "subcategory": "Desserts"
+    },
+    {
+      "id": 131,
+      "name": "Chocolate Cookie Crinkle",
+      "category": "drink",
+      "price": 230.0,
+      "is_active": true,
+      "subcategory": "Desserts"
+    },
+    {
+      "id": 130,
+      "name": "Croissant",
+      "category": "drink",
+      "price": 230.0,
+      "is_active": true,
+      "subcategory": "Desserts"
+    },
+    {
+      "id": 134,
+      "name": "Moist Chocolate Cake",
+      "category": "drink",
+      "price": 230.0,
+      "is_active": true,
+      "subcategory": "Desserts"
+    },
+    {
+      "id": 114,
+      "name": "Chocolate Shake",
+      "category": "drink",
+      "price": 330.0,
+      "is_active": true,
+      "subcategory": "Milkshakes"
+    },
+    {
+      "id": 115,
+      "name": "Lotus Shake",
+      "category": "drink",
+      "price": 340.0,
+      "is_active": true,
+      "subcategory": "Milkshakes"
+    },
+    {
+      "id": 117,
+      "name": "Mango Shake",
+      "category": "drink",
+      "price": 350.0,
+      "is_active": true,
+      "subcategory": "Milkshakes"
+    },
+    {
+      "id": 119,
+      "name": "Pink Shake",
+      "category": "drink",
+      "price": 350.0,
+      "is_active": true,
+      "subcategory": "Milkshakes"
+    },
+    {
+      "id": 118,
+      "name": "Power Shake",
+      "category": "drink",
+      "price": 340.0,
+      "is_active": true,
+      "subcategory": "Milkshakes"
+    },
+    {
+      "id": 116,
+      "name": "Vanilla Shake",
+      "category": "drink",
+      "price": 325.0,
+      "is_active": true,
+      "subcategory": "Milkshakes"
+    },
+    {
+      "id": 126,
+      "name": "Coconut Mojito",
+      "category": "drink",
+      "price": 240.0,
+      "is_active": true,
+      "subcategory": "Mocktails"
+    },
+    {
+      "id": 127,
+      "name": "Lemonade",
+      "category": "drink",
+      "price": 195.0,
+      "is_active": true,
+      "subcategory": "Mocktails"
+    },
+    {
+      "id": 128,
+      "name": "Mojito",
+      "category": "drink",
+      "price": 210.0,
+      "is_active": true,
+      "subcategory": "Mocktails"
+    },
+    {
+      "id": 129,
+      "name": "Pina Colada",
+      "category": "drink",
+      "price": 230.0,
+      "is_active": true,
+      "subcategory": "Mocktails"
+    },
+    {
+      "id": 113,
+      "name": "Peppermint Sharbat",
+      "category": "drink",
+      "price": 210.0,
+      "is_active": true,
+      "subcategory": "Persian Sharbat"
+    },
+    {
+      "id": 112,
+      "name": "Saffron Sharbat",
+      "category": "drink",
+      "price": 260.0,
+      "is_active": true,
+      "subcategory": "Persian Sharbat"
+    },
+    {
+      "id": 169,
+      "name": "Coca-Cola",
+      "category": "drink",
+      "price": 100.0,
+      "is_active": true,
+      "subcategory": "Soft Drinks"
+    },
+    {
+      "id": 171,
+      "name": "Fanta",
+      "category": "drink",
+      "price": 100.0,
+      "is_active": true,
+      "subcategory": "Soft Drinks"
+    },
+    {
+      "id": 170,
+      "name": "Sprite",
+      "category": "drink",
+      "price": 100.0,
+      "is_active": true,
+      "subcategory": "Soft Drinks"
+    },
+    {
+      "id": 172,
+      "name": "Water",
+      "category": "drink",
+      "price": 40.0,
+      "is_active": true,
+      "subcategory": "Soft Drinks"
+    },
+    {
+      "id": 122,
+      "name": "Autumn Tea",
+      "category": "drink",
+      "price": 180.0,
+      "is_active": true,
+      "subcategory": "Tea & Herbal Tea"
+    },
+    {
+      "id": 124,
+      "name": "Brewed Tea",
+      "category": "drink",
+      "price": 85.0,
+      "is_active": true,
+      "subcategory": "Tea & Herbal Tea"
+    },
+    {
+      "id": 125,
+      "name": "Masala Tea",
+      "category": "drink",
+      "price": 210.0,
+      "is_active": true,
+      "subcategory": "Tea & Herbal Tea"
+    },
+    {
+      "id": 120,
+      "name": "Spring Tea",
+      "category": "drink",
+      "price": 180.0,
+      "is_active": true,
+      "subcategory": "Tea & Herbal Tea"
+    },
+    {
+      "id": 121,
+      "name": "Summer Tea",
+      "category": "drink",
+      "price": 180.0,
+      "is_active": true,
+      "subcategory": "Tea & Herbal Tea"
+    },
+    {
+      "id": 123,
+      "name": "Winter Tea",
+      "category": "drink",
+      "price": 180.0,
+      "is_active": true,
+      "subcategory": "Tea & Herbal Tea"
+    },
+    {
+      "id": 143,
+      "name": "Alfredo Cheese Fries",
+      "category": "food",
+      "price": 480.0,
+      "is_active": true,
+      "subcategory": "Appetizers"
+    },
+    {
+      "id": 144,
+      "name": "Bacon Cheese Fries",
+      "category": "food",
+      "price": 490.0,
+      "is_active": true,
+      "subcategory": "Appetizers"
+    },
+    {
+      "id": 145,
+      "name": "French Fries",
+      "category": "food",
+      "price": 340.0,
+      "is_active": true,
+      "subcategory": "Appetizers"
+    },
+    {
+      "id": 154,
+      "name": "Bacon Burger",
+      "category": "food",
+      "price": 690.0,
+      "is_active": true,
+      "subcategory": "Burgers"
+    },
+    {
+      "id": 152,
+      "name": "Caramelized Burger",
+      "category": "food",
+      "price": 700.0,
+      "is_active": true,
+      "subcategory": "Burgers"
+    },
+    {
+      "id": 158,
+      "name": "Cheeseburger",
+      "category": "food",
+      "price": 680.0,
+      "is_active": true,
+      "subcategory": "Burgers"
+    },
+    {
+      "id": 153,
+      "name": "Classic Burger",
+      "category": "food",
+      "price": 690.0,
+      "is_active": true,
+      "subcategory": "Burgers"
+    },
+    {
+      "id": 157,
+      "name": "Hot Burger",
+      "category": "food",
+      "price": 670.0,
+      "is_active": true,
+      "subcategory": "Burgers"
+    },
+    {
+      "id": 156,
+      "name": "Mushroom Burger",
+      "category": "food",
+      "price": 690.0,
+      "is_active": true,
+      "subcategory": "Burgers"
+    },
+    {
+      "id": 155,
+      "name": "Zinger Burger",
+      "category": "food",
+      "price": 650.0,
+      "is_active": true,
+      "subcategory": "Burgers"
+    },
+    {
+      "id": 141,
+      "name": "Beef Stroganoff",
+      "category": "food",
+      "price": 980.0,
+      "is_active": true,
+      "subcategory": "Fried Items"
+    },
+    {
+      "id": 142,
+      "name": "Chicken Steak",
+      "category": "food",
+      "price": 1480.0,
+      "is_active": true,
+      "subcategory": "Fried Items"
+    },
+    {
+      "id": 140,
+      "name": "Chicken Stroganoff",
+      "category": "food",
+      "price": 980.0,
+      "is_active": true,
+      "subcategory": "Fried Items"
+    },
+    {
+      "id": 137,
+      "name": "Fried Fillet",
+      "category": "food",
+      "price": 700.0,
+      "is_active": true,
+      "subcategory": "Fried Items"
+    },
+    {
+      "id": 139,
+      "name": "Fried Mushroom",
+      "category": "food",
+      "price": 590.0,
+      "is_active": true,
+      "subcategory": "Fried Items"
+    },
+    {
+      "id": 138,
+      "name": "Mini Strips",
+      "category": "food",
+      "price": 660.0,
+      "is_active": true,
+      "subcategory": "Fried Items"
+    },
+    {
+      "id": 148,
+      "name": "Fettuccine Beef Alfredo",
+      "category": "food",
+      "price": 890.0,
+      "is_active": true,
+      "subcategory": "Pasta"
+    },
+    {
+      "id": 149,
+      "name": "Fettuccine Chicken Marinara",
+      "category": "food",
+      "price": 630.0,
+      "is_active": true,
+      "subcategory": "Pasta"
+    },
+    {
+      "id": 150,
+      "name": "Fettuccine Chicken Pesto",
+      "category": "food",
+      "price": 690.0,
+      "is_active": true,
+      "subcategory": "Pasta"
+    },
+    {
+      "id": 151,
+      "name": "Penne Alfredo",
+      "category": "food",
+      "price": 580.0,
+      "is_active": true,
+      "subcategory": "Pasta"
+    },
+    {
+      "id": 160,
+      "name": "Bacon Pizza",
+      "category": "food",
+      "price": 620.0,
+      "is_active": true,
+      "subcategory": "Pizza"
+    },
+    {
+      "id": 168,
+      "name": "Chicken Pesto Pizza",
+      "category": "food",
+      "price": 780.0,
+      "is_active": true,
+      "subcategory": "Pizza"
+    },
+    {
+      "id": 167,
+      "name": "Chicken Pizza",
+      "category": "food",
+      "price": 690.0,
+      "is_active": true,
+      "subcategory": "Pizza"
+    },
+    {
+      "id": 161,
+      "name": "Garlic & Steak Pizza",
+      "category": "food",
+      "price": 890.0,
+      "is_active": true,
+      "subcategory": "Pizza"
+    },
+    {
+      "id": 164,
+      "name": "Garlic Bread",
+      "category": "food",
+      "price": 380.0,
+      "is_active": true,
+      "subcategory": "Pizza"
+    },
+    {
+      "id": 162,
+      "name": "Margherita Pizza",
+      "category": "food",
+      "price": 300.0,
+      "is_active": true,
+      "subcategory": "Pizza"
+    },
+    {
+      "id": 163,
+      "name": "Meatball Pizza",
+      "category": "food",
+      "price": 880.0,
+      "is_active": true,
+      "subcategory": "Pizza"
+    },
+    {
+      "id": 166,
+      "name": "Pepperoni Pizza",
+      "category": "food",
+      "price": 620.0,
+      "is_active": true,
+      "subcategory": "Pizza"
+    },
+    {
+      "id": 165,
+      "name": "Pulled Beef Pizza",
+      "category": "food",
+      "price": 880.0,
+      "is_active": true,
+      "subcategory": "Pizza"
+    },
+    {
+      "id": 159,
+      "name": "Steak Pizza",
+      "category": "food",
+      "price": 870.0,
+      "is_active": true,
+      "subcategory": "Pizza"
+    },
+    {
+      "id": 135,
+      "name": "Fried Chicken Caesar",
+      "category": "food",
+      "price": 760.0,
+      "is_active": true,
+      "subcategory": "Salads"
+    },
+    {
+      "id": 136,
+      "name": "Grilled Chicken Caesar",
+      "category": "food",
+      "price": 740.0,
+      "is_active": true,
+      "subcategory": "Salads"
+    },
+    {
+      "id": 147,
+      "name": "Chicken Pesto Sandwich",
+      "category": "food",
+      "price": 790.0,
+      "is_active": true,
+      "subcategory": "Sandwiches"
+    },
+    {
+      "id": 146,
+      "name": "Pulled Beef Sandwich",
+      "category": "food",
+      "price": 860.0,
+      "is_active": true,
+      "subcategory": "Sandwiches"
+    }
+  ],
+  "inventory": [
+    {
+      "id": 27,
+      "name": "Dish Soap",
+      "category": "cleaning",
+      "unit": "bottles",
+      "quantity": 3.0,
+      "min_quantity": 1.0,
+      "cost_per_unit": 25000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648565"
+    },
+    {
+      "id": 28,
+      "name": "Hand Soap",
+      "category": "cleaning",
+      "unit": "bottles",
+      "quantity": 4.0,
+      "min_quantity": 2.0,
+      "cost_per_unit": 20000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648568"
+    },
+    {
+      "id": 30,
+      "name": "Paper Towels",
+      "category": "cleaning",
+      "unit": "packs",
+      "quantity": 6.0,
+      "min_quantity": 2.0,
+      "cost_per_unit": 35000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648573"
+    },
+    {
+      "id": 29,
+      "name": "Sanitizer",
+      "category": "cleaning",
+      "unit": "bottles",
+      "quantity": 3.0,
+      "min_quantity": 1.0,
+      "cost_per_unit": 30000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648570"
+    },
+    {
+      "id": 5,
+      "name": "Brewed Tea Bags",
+      "category": "coffee",
+      "unit": "packs",
+      "quantity": 4.0,
+      "min_quantity": 2.0,
+      "cost_per_unit": 45000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648459"
+    },
+    {
+      "id": 4,
+      "name": "Chai Tea Mix",
+      "category": "coffee",
+      "unit": "packs",
+      "quantity": 2.0,
+      "min_quantity": 1.0,
+      "cost_per_unit": 80000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648457"
+    },
+    {
+      "id": 2,
+      "name": "Decaf Beans",
+      "category": "coffee",
+      "unit": "kg",
+      "quantity": 1.0,
+      "min_quantity": 0.5,
+      "cost_per_unit": 140000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648451"
+    },
+    {
+      "id": 1,
+      "name": "Espresso Beans",
+      "category": "coffee",
+      "unit": "kg",
+      "quantity": 5.0,
+      "min_quantity": 2.0,
+      "cost_per_unit": 120000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648426"
+    },
+    {
+      "id": 3,
+      "name": "Matcha Powder",
+      "category": "coffee",
+      "unit": "packs",
+      "quantity": 3.0,
+      "min_quantity": 1.0,
+      "cost_per_unit": 250000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648454"
+    },
+    {
+      "id": 20,
+      "name": "Bacon",
+      "category": "food_supplies",
+      "unit": "kg",
+      "quantity": 2.0,
+      "min_quantity": 0.5,
+      "cost_per_unit": 130000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648547"
+    },
+    {
+      "id": 14,
+      "name": "Beef Mince",
+      "category": "food_supplies",
+      "unit": "kg",
+      "quantity": 3.0,
+      "min_quantity": 1.0,
+      "cost_per_unit": 120000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648481"
+    },
+    {
+      "id": 22,
+      "name": "Brownie Mix",
+      "category": "food_supplies",
+      "unit": "packs",
+      "quantity": 5.0,
+      "min_quantity": 2.0,
+      "cost_per_unit": 45000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648551"
+    },
+    {
+      "id": 15,
+      "name": "Burger Buns",
+      "category": "food_supplies",
+      "unit": "pcs",
+      "quantity": 30.0,
+      "min_quantity": 10.0,
+      "cost_per_unit": 5000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648485"
+    },
+    {
+      "id": 19,
+      "name": "Cheese (Mozzarella)",
+      "category": "food_supplies",
+      "unit": "kg",
+      "quantity": 3.0,
+      "min_quantity": 1.0,
+      "cost_per_unit": 95000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648544"
+    },
+    {
+      "id": 13,
+      "name": "Chicken Breast",
+      "category": "food_supplies",
+      "unit": "kg",
+      "quantity": 5.0,
+      "min_quantity": 2.0,
+      "cost_per_unit": 85000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648479"
+    },
+    {
+      "id": 21,
+      "name": "Croissants (Frozen)",
+      "category": "food_supplies",
+      "unit": "pcs",
+      "quantity": 20.0,
+      "min_quantity": 10.0,
+      "cost_per_unit": 12000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648549"
+    },
+    {
+      "id": 16,
+      "name": "Pasta (Fettuccine)",
+      "category": "food_supplies",
+      "unit": "kg",
+      "quantity": 4.0,
+      "min_quantity": 2.0,
+      "cost_per_unit": 35000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648535"
+    },
+    {
+      "id": 17,
+      "name": "Penne Pasta",
+      "category": "food_supplies",
+      "unit": "kg",
+      "quantity": 3.0,
+      "min_quantity": 1.0,
+      "cost_per_unit": 30000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648538"
+    },
+    {
+      "id": 18,
+      "name": "Pizza Dough",
+      "category": "food_supplies",
+      "unit": "pcs",
+      "quantity": 15.0,
+      "min_quantity": 5.0,
+      "cost_per_unit": 15000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648541"
+    },
+    {
+      "id": 6,
+      "name": "Fresh Milk",
+      "category": "milk",
+      "unit": "L",
+      "quantity": 10.0,
+      "min_quantity": 5.0,
+      "cost_per_unit": 35000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648462"
+    },
+    {
+      "id": 8,
+      "name": "Heavy Cream",
+      "category": "milk",
+      "unit": "L",
+      "quantity": 3.0,
+      "min_quantity": 1.0,
+      "cost_per_unit": 55000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648466"
+    },
+    {
+      "id": 7,
+      "name": "Oat Milk",
+      "category": "milk",
+      "unit": "L",
+      "quantity": 6.0,
+      "min_quantity": 3.0,
+      "cost_per_unit": 65000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648464"
+    },
+    {
+      "id": 24,
+      "name": "Coffee Cups (Cold)",
+      "category": "packaging",
+      "unit": "packs",
+      "quantity": 8.0,
+      "min_quantity": 3.0,
+      "cost_per_unit": 40000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648556"
+    },
+    {
+      "id": 23,
+      "name": "Coffee Cups (Hot)",
+      "category": "packaging",
+      "unit": "packs",
+      "quantity": 10.0,
+      "min_quantity": 3.0,
+      "cost_per_unit": 35000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648554"
+    },
+    {
+      "id": 25,
+      "name": "Paper Bags",
+      "category": "packaging",
+      "unit": "pcs",
+      "quantity": 50.0,
+      "min_quantity": 20.0,
+      "cost_per_unit": 2000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648558"
+    },
+    {
+      "id": 26,
+      "name": "Straws",
+      "category": "packaging",
+      "unit": "packs",
+      "quantity": 5.0,
+      "min_quantity": 2.0,
+      "cost_per_unit": 15000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648562"
+    },
+    {
+      "id": 10,
+      "name": "Caramel Syrup",
+      "category": "syrups",
+      "unit": "bottles",
+      "quantity": 2.0,
+      "min_quantity": 1.0,
+      "cost_per_unit": 75000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648472"
+    },
+    {
+      "id": 11,
+      "name": "Chocolate Sauce",
+      "category": "syrups",
+      "unit": "bottles",
+      "quantity": 3.0,
+      "min_quantity": 1.0,
+      "cost_per_unit": 60000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648474"
+    },
+    {
+      "id": 12,
+      "name": "Honey",
+      "category": "syrups",
+      "unit": "kg",
+      "quantity": 2.0,
+      "min_quantity": 0.5,
+      "cost_per_unit": 90000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648477"
+    },
+    {
+      "id": 9,
+      "name": "Vanilla Syrup",
+      "category": "syrups",
+      "unit": "bottles",
+      "quantity": 3.0,
+      "min_quantity": 1.0,
+      "cost_per_unit": 75000.0,
+      "is_active": true,
+      "updated_at": "2026-07-24 07:10:03.648469"
+    }
+  ]
+}

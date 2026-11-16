@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#5D4037">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Cafe Router">
+    <meta name="description" content="Cafe Order Management System">
+    <link rel="manifest" href="/static/manifest.json">
+    <link rel="apple-touch-icon" href="/static/icon-192.svg">
+    <title>Rira Cafe — Staff Login</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        /* --- transitions.dev: modal close + error shake (scoped to login) --- */
+        :root {
+            /* transitions.dev shake tokens (micro durations have no project token) */
+            --shake-distance: 6px;
+            --shake-overshoot: 4px;
+            --shake-dur-a: 80ms;
+            --shake-dur-b: 60ms;
+            --shake-ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --revert-hold: 3000ms;
+            --revert-dur: 280ms;
+        }
+
+        /* Modal close: open animations live in style.css (fadeIn/modalEnter);
+           close dips out then JS removes .is-closing after --duration-fast. */
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+        @keyframes modalExit { from { transform: scale(1); opacity: 1; } to { transform: scale(0.96); opacity: 0; } }
+        .modal.is-closing { animation: fadeOut var(--duration-fast) var(--ease-out) forwards; }
+        .modal.is-closing .modal-content { animation: modalExit var(--duration-fast) var(--ease-out) forwards; }
+
+        /* Error state shake — border-color tween + message reveal (skill 12) */
+        .pin-input-group input.t-input { transition: border-color 150ms ease-out; will-change: transform; }
+        .pin-input-group input.t-input.is-error { transition: border-color var(--revert-dur, 280ms) ease-out; border-color: var(--danger); }
+        .pin-error { opacity: 0; visibility: hidden; transition: opacity var(--revert-dur, 280ms) ease-out, visibility 0s linear var(--revert-dur, 280ms); }
+        .pin-input-group.is-error .pin-error { opacity: 1; visibility: visible; transition: opacity var(--revert-dur, 280ms) ease-out, visibility 0s linear 0s; }
+        .pin-input-group input.t-input.is-shaking { animation: t-input-shake calc(var(--shake-dur-a) * 2 + var(--shake-dur-b) * 2) linear; }
+        @keyframes t-input-shake {
+            0%      { transform: translateX(0);                                 animation-timing-function: var(--shake-ease); }
+            28.57%  { transform: translateX(var(--shake-distance));             animation-timing-function: var(--shake-ease); }
+            57.14%  { transform: translateX(calc(var(--shake-distance) * -1));  animation-timing-function: var(--shake-ease); }
+            78.57%  { transform: translateX(var(--shake-overshoot));            animation-timing-function: var(--shake-ease); }
+            100%    { transform: translateX(0); }
+        }
+
+        /* Role tiles: sticker images replace emoji icons */
+        .role-btn img.icon {
+            width: 76px;
+            height: 76px;
+            object-fit: cover;
+            border-radius: 20px;
+            border: 2px solid var(--border);
+        }
+
+        /* Order-online pill (sticker thumbnail replaces the emoji) */
+        .online-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-top: 1.75rem;
+            padding: 0.5rem 1.1rem 0.5rem 0.55rem;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-full);
+            color: var(--brand-600);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            box-shadow: var(--shadow-sm);
+            transition: transform var(--duration-normal) var(--ease-out), border-color var(--duration-normal) var(--ease-out), box-shadow var(--duration-normal) var(--ease-out);
+        }
+        .online-link:hover { transform: translateY(-2px); border-color: var(--brand-600); box-shadow: var(--shadow-md); }
+        .online-link:active { transform: scale(0.97); }
+        .online-thumb { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
+
+        @media (prefers-reduced-motion: reduce) {
+            .modal, .modal.is-closing, .modal.is-closing .modal-content,
+            .pin-input-group input.t-input.is-shaking { animation: none !important; }
+            .online-link { transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="landing">
+        <img src="/static/logo.png" alt="Rira Cafe" class="landing-logo">
+        <h1>Rira Cafe</h1>
+        <p class="tagline">Staff Login — Select your role</p>
+        <div class="role-grid">
+            <button class="role-btn" onclick="selectRole('waiter')">
+                <img class="icon" src="/static/waiter.jpeg" alt="">
+                <span class="label">Waiter</span>
+            </button>
+            <button class="role-btn" onclick="selectRole('barista')">
+                <img class="icon" src="/static/barista.jpeg" alt="">
+                <span class="label">Barista</span>
+            </button>
+            <button class="role-btn" onclick="selectRole('kitchen')">
+                <img class="icon" src="/static/chef.jpeg" alt="">
+                <span class="label">Kitchen</span>
+            </button>
+            <button class="role-btn" onclick="selectRole('cashier')">
+                <img class="icon" src="/static/cashier.jpeg" alt="">
+                <span class="label">Cashier</span>
+            </button>
+            <button class="role-btn" onclick="selectRole('manager')">
+                <img class="icon" src="/static/manager.jpeg" alt="">
+                <span class="label">Manager</span>
+            </button>
+            <button class="role-btn" onclick="selectRole('accountant')">
+                <img class="icon" src="/static/accountant.jpeg" alt="">
+                <span class="label">Accountant</span>
+            </button>
+        </div>
+        <a href="/online" class="online-link">
+            <img class="online-thumb" src="/static/online.jpeg" alt="">
+            <span>🛍️ Order Online (Takeaway)</span>
+        </a>
+    </div>
+
+    <!-- PIN Modal -->
+    <div class="modal" id="pinModal" style="display:none;">
+        <div class="modal-content">
+            <h2 id="pinTitle">Enter PIN</h2>
+            <div class="pin-input-group t-input-wrap" id="pinWrap">
+                <input type="password" id="pinInput" class="t-input" maxlength="32" placeholder="PIN / Password" inputmode="text" autocomplete="off" autofocus>
+                <p class="pin-error" id="pinError">Invalid PIN</p>
+            </div>
+            <div class="pin-actions">
+                <button class="btn btn-gray" onclick="closePinModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitPin()">Enter</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedRole = '';
+        let redirectTo = '';
+
+        const rolePages = {
+            waiter: '/waiter',
+            barista: '/barista',
+            kitchen: '/kitchen',
+            cashier: '/cashier',
+            manager: '/manager',
+            accountant: '/accountant',
+        };
+
+        function selectRole(role, customRedirect) {
+            selectedRole = role;
+            redirectTo = customRedirect || rolePages[role];
+            document.getElementById('pinTitle').textContent = `Enter ${role.charAt(0).toUpperCase() + role.slice(1)} PIN`;
+            document.getElementById('pinInput').value = '';
+            clearError();
+            const m = document.getElementById('pinModal');
+            m.classList.remove('is-closing');
+            m.style.display = 'flex';
+            setTimeout(() => document.getElementById('pinInput').focus(), 100);
+        }
+
+        function closePinModal() {
+            const m = document.getElementById('pinModal');
+            // transitions.dev modal: dip to scale 0.96 on close, cleanup after --duration-fast
+            const fast = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--duration-fast')) || 150;
+            m.classList.add('is-closing');
+            setTimeout(() => {
+                m.classList.remove('is-closing');
+                m.style.display = 'none';
+                selectedRole = '';
+            }, fast);
+        }
+
+        // --- Error state shake (transitions.dev 12 orchestration) ---
+        const cs = getComputedStyle(document.documentElement);
+        const ms = (name, fb) => {
+            const v = parseFloat(cs.getPropertyValue(name));
+            return Number.isFinite(v) ? v : fb;
+        };
+        let revertTimer = null;
+
+        function clearError() {
+            if (revertTimer) { clearTimeout(revertTimer); revertTimer = null; }
+            document.getElementById('pinWrap').classList.remove('is-error');
+            document.getElementById('pinInput').classList.remove('is-error');
+        }
+
+        function showError() {
+            const wrap = document.getElementById('pinWrap');
+            const input = document.getElementById('pinInput');
+            wrap.classList.add('is-error');
+            input.classList.add('is-error');
+
+            // Replay the shake from a clean baseline
+            input.classList.remove('is-shaking');
+            void input.offsetWidth; // force reflow
+            input.classList.add('is-shaking');
+
+            const shakeMs = ms('--shake-dur-a', 80) * 2 + ms('--shake-dur-b', 60) * 2;
+            setTimeout(() => input.classList.remove('is-shaking'), shakeMs + 20);
+
+            // Auto-revert border + message after --revert-hold
+            if (revertTimer) clearTimeout(revertTimer);
+            revertTimer = setTimeout(clearError, shakeMs + ms('--revert-hold', 3000));
+        }
+
+        // Typing cancels the auto-revert and clears the error
+        document.getElementById('pinInput').addEventListener('input', clearError);
+
+        // Request notification permission on load
+        function requestNotifications() {
+            if ('Notification' in window) {
+                Notification.requestPermission().then(perm => {
+                    if (perm === 'granted') {
+                        new Notification('🔔 Notifications Enabled!', {
+                            body: 'You will receive alerts for new orders and updates.',
+                            tag: 'test'
+                        });
+                    }
+                });
+            }
+        }
+
+        // Auto-request on first interaction
+        document.addEventListener('click', function handler() {
+            requestNotifications();
+            document.removeEventListener('click', handler);
+        }, { once: true });
+
+        async function submitPin() {
+            const pin = document.getElementById('pinInput').value;
+            if (!pin) return;
+
+            const res = await fetch('/api/verify-pin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role: selectedRole, pin: pin }),
+            });
+
+            if (res.ok) {
+                window.location.href = redirectTo;
+            } else {
+                showError();
+                document.getElementById('pinInput').value = '';
+                document.getElementById('pinInput').focus();
+            }
+        }
+
+        // Enter key to submit
+        document.getElementById('pinInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') submitPin();
+        });
+
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/static/sw.js')
+                .then((reg) => {
+                    console.log('Service Worker registered:', reg.scope);
+                })
+                .catch((err) => {
+                    console.error('Service Worker registration failed:', err);
+                });
+        }
+    </script>
+</body>
+</html>

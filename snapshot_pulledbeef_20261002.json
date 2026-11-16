@@ -1,0 +1,22 @@
+{
+ "rows": [
+  {
+   "id": "75",
+   "name": "Pulled Beef Pizza",
+   "name_fa": "",
+   "price": "880.0",
+   "image": "",
+   "subcategory": "Pizza"
+  },
+  {
+   "id": "56",
+   "name": "Pulled Beef Sandwich",
+   "name_fa": "پلدبیف",
+   "price": "1170.0",
+   "image": "https://riracafe.menusaz.com/Media_folder/4518/img_4518_1740414962.jpg",
+   "subcategory": "Sandwiches"
+  }
+ ],
+ "site_layout": "{\"sections\": [{\"id\": \"cafe\", \"title\": \"کافه\", \"icon\": \"https://riracafe.menusaz.com/Media_folder/4518/1762619683_AF_IMG_1703332453.png\", \"categories\": [{\"name\": \"غذاهای منتخب\", \"items\": [\"Lotus Biscoff Milkshake\", \"Mango Milkshake\"]}, {\"name\": \"قهوه و نوشیدنی گرم\", \"items\": [\"Dalgona coffee\", \"Honey long black\", \"white chocolate\", \"Espresso\", \"Romano Espresso\", \"Cinnamon Espresso\", \"Caffè Americano\", \"Con Panna\", \"Espresso Tonic\", \"Affogato\", \"Caffè Latte\", \"Caffè Mocha\", \"Cappuccino\", \"hot lotus\", \"Hot Chocolate\", \"Chocolate Pops\", \"Caramel Macchiato\"]}, {\"name\": \"شربت\", \"items\": [\"Saffron Sharbat\", \"Peppermint Sharbat\"]}, {\"name\": \"میلک شیک\", \"items\": [\"Chocolate Milkshake\", \"Lotus Biscoff Milkshake\", \"Vanilla Milkshake\", \"Mango Milkshake\", \"Power Milkshake\", \"Pink Milkshake\"]}, {\"name\": \"چای و دمنوش\", \"items\": [\"Aki | 秋\", \"Fuyu | 冬\", \"Haru | 春\", \"Natsu | 夏\", \"brewed Tea\", \"Masala Tea\"]}, {\"name\": \"نوشیدنی سرد\", \"items\": [\"Coconut Mojito\", \"Lemonade\", \"Mojito\", \"Pina Colada\"]}, {\"name\": \"دسر\", \"items\": [\"Croissant\", \"Chocolate Crinkle Cookie\", \"Brownie Cake\", \"Brazilian Cake\", \"Moist Chocolate Cake\"]}]}, {\"id\": \"restaurant\", \"title\": \"رستوران\", \"icon\": \"https://riracafe.menusaz.com/Media_folder/4518/1762619703_AF_IMG_1703332449.png\", \"categories\": [{\"name\": \"سالاد\", \"items\": [\"Fried Chicken Caesar\", \"Grilled Chicken Caesar\"]}, {\"name\": \"استیک و سوخاری\", \"items\": [\"Beef Stroganoff\", \"Fried Fillet\", \"Fried Mushroom\", \"Mini Strips\", \"Chicken Stroganoff\", \"Chicken Steak\"]}, {\"name\": \"برگر\", \"items\": [\"Caramelized Burger\", \"Classic Burger\", \"Bacon Burger\", \"Zinger Burger\", \"Mushroom Burger\", \"Hot Burger\", \"Cheeseburger\"]}, {\"name\": \"پیتزا\", \"items\": [\"Steak Pizza\", \"Bacon Pizza\", \"Garlic & Steak Pizza\", \"Margherita Pizza\", \"Meatball Pizza\", \"Garlic Bread\", \"Pulled Beef Sandwich\", \"Pepperoni Pizza\", \"Chicken Pizza\", \"Chicken Pesto Pizza\"]}, {\"name\": \"پاستا\", \"items\": [\"Fettuccine Beef Alfredo\", \"Fettuccine Chicken Marinara\", \"Fettuccine Chicken Pesto\", \"Penne Alfredo\"]}, {\"name\": \"پیش غذا\", \"items\": [\"Alfredo Cheese Fries\", \"Bacon Cheese Fries\", \"French Fries\"]}, {\"name\": \"ساندویچ\", \"items\": [\"Pulled Beef Sandwich\", \"Chicken Pesto Sandwich\"]}]}]}",
+ "site_featured": "[\"Lotus Biscoff Milkshake\", \"Mango Milkshake\", \"Moist Chocolate Cake\"]"
+}

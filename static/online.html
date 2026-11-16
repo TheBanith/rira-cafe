@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#5D4037">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/static/manifest.json">
+    <title>Online Order - Rira Cafe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Vazirmatn',Tahoma,sans-serif;background:#EFEBE9;min-height:100vh;direction:rtl}
+        .hdr{background:#5D4037;color:#fff;padding:1rem;text-align:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+        .hdr .logo{width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid #FF8F00;margin-bottom:0.5rem}
+        .hdr h1{font-size:1.5rem;font-weight:700}
+        .hdr .tagline{font-size:0.85rem;opacity:0.85;margin-top:0.2rem}
+        .hdr .badge{background:#FF8F00;padding:0.25rem 1rem;border-radius:20px;font-size:0.85rem;font-weight:600;display:inline-block;margin-top:0.5rem}
+        .wrap{max-width:800px;margin:0 auto;padding:1rem;padding-bottom:120px}
+        .search{background:#fff;border-radius:12px;padding:0.75rem 1rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+        .search input{width:100%;border:none;font-size:1rem;outline:none;font-family:inherit}
+        .cat{font-size:1.1rem;font-weight:700;color:#5D4037;margin:1.5rem 0 0.75rem;padding-bottom:0.5rem;border-bottom:2px solid #FF8F00;display:flex;align-items:center;gap:0.5rem}
+        .sub{font-size:0.9rem;font-weight:600;color:#8D6E63;margin:1rem 0 0.5rem;padding-right:0.5rem;border-right:3px solid #FF8F00}
+        .item{background:#fff;border-radius:10px;padding:0.9rem 1rem;margin-bottom:0.5rem;box-shadow:0 1px 3px rgba(0,0,0,0.08);display:flex;justify-content:space-between;align-items:center}
+        .item.sel{border:2px solid #FF8F00}
+        .item .inf{flex:1}
+        .item .nm{font-weight:600;font-size:0.95rem}
+        .item .pr{color:#FF8F00;font-weight:700;font-size:0.9rem}
+        .item .img-thumb{width:60px;height:60px;border-radius:8px;object-fit:cover;margin-left:0.75rem;flex-shrink:0}
+        .item .qc{display:flex;align-items:center;gap:0.6rem}
+        .item .qb{width:36px;height:36px;border-radius:50%;border:2px solid #FF8F00;background:#fff;color:#FF8F00;font-size:1.3rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+        .item .qb:active{background:#FF8F00;color:#fff}
+        .item .qv{font-weight:700;font-size:1.1rem;min-width:24px;text-align:center}
+        .cart{position:fixed;bottom:0;left:0;right:0;background:#5D4037;color:#fff;padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;box-shadow:0 -2px 10px rgba(0,0,0,0.2);z-index:100;transform:translateY(100%);transition:transform 0.3s}
+        .cart.vis{transform:translateY(0)}
+        .cart .tot{font-size:1.2rem;font-weight:700}
+        .cart .cnt{font-size:0.9rem;opacity:0.8}
+        .cart .obtn{background:#FF8F00;color:#fff;border:none;padding:0.75rem 1.5rem;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer}
+        .steps-bar{display:flex;justify-content:space-between;margin-bottom:1.5rem;background:#fff;border-radius:12px;padding:1rem;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+        .step-item{text-align:center;flex:1}
+        .step-num{width:32px;height:32px;border-radius:50%;background:#E0E0E0;color:#999;display:flex;align-items:center;justify-content:center;margin:0 auto 0.3rem;font-weight:700;font-size:0.9rem}
+        .step-item.active .step-num{background:#FF8F00;color:#fff}
+        .step-item.done .step-num{background:#43A047;color:#fff}
+        .step-lbl{font-size:0.75rem;color:#999}
+        .step-item.active .step-lbl,.step-item.done .step-lbl{color:#5D4037;font-weight:600}
+        .card{background:#fff;border-radius:12px;padding:1.25rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+        .card h3{color:#5D4037;margin-bottom:1rem;font-size:1rem}
+        .form-group{margin-bottom:1rem}
+        .form-group label{display:block;font-weight:600;margin-bottom:0.3rem;font-size:0.9rem}
+        .form-group input,.form-group textarea{width:100%;padding:0.7rem;border:2px solid #D7CCC8;border-radius:8px;font-size:0.95rem;font-family:inherit}
+        .form-group input:focus,.form-group textarea:focus{outline:none;border-color:#FF8F00}
+        .btn-row{display:flex;gap:0.75rem;margin-top:1rem}
+        .btn-row button{flex:1;padding:0.85rem;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer}
+        .btn-back{background:#EFEBE9;color:#5D4037}
+        .btn-next{background:#FF8F00;color:#fff}
+        .btn-confirm{background:#43A047;color:#fff}
+        .review-item{display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid #EFEBE9;font-size:0.95rem}
+        .review-total{display:flex;justify-content:space-between;font-weight:700;font-size:1.2rem;margin-top:0.75rem;padding-top:0.75rem;border-top:2px solid #5D4037;color:#5D4037}
+        .upload-area{border:2px dashed #D7CCC8;border-radius:12px;padding:2rem;text-align:center;cursor:pointer;transition:border-color 0.2s}
+        .upload-area:hover{border-color:#FF8F00}
+        .upload-area img{max-width:100%;max-height:200px;border-radius:8px;margin-top:0.5rem}
+        .upload-area .icon{font-size:2rem;color:#999;margin-bottom:0.5rem}
+        .upload-area p{color:#999;font-size:0.9rem}
+        .card-info{background:#FFF3E0;border-radius:10px;padding:1rem;margin-top:1rem}
+        .card-info h4{color:#5D4037;margin-bottom:0.5rem;font-size:0.9rem}
+        .card-info .number{font-family:monospace;font-size:1.1rem;font-weight:700;color:#5D4037;letter-spacing:2px}
+        .track-card{background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 2px 8px rgba(0,0,0,0.1);margin-top:1rem}
+        .track-hdr{text-align:center;margin-bottom:1.5rem}
+        .track-hdr .ico{font-size:3rem;margin-bottom:0.5rem}
+        .track-hdr h2{color:#5D4037;margin-bottom:0.25rem}
+        .track-hdr p{color:#8D6E63}
+        .status-steps{display:flex;justify-content:space-between;margin-bottom:1.5rem;position:relative}
+        .status-steps::before{content:'';position:absolute;top:18px;left:20px;right:20px;height:3px;background:#E0E0E0}
+        .st{display:flex;flex-direction:column;align-items:center;z-index:1}
+        .st-dot{width:36px;height:36px;border-radius:50%;background:#E0E0E0;display:flex;align-items:center;justify-content:center;font-size:1rem;margin-bottom:0.3rem}
+        .st.act .st-dot{background:#FF8F00}
+        .st.done .st-dot{background:#43A047}
+        .st-lbl{font-size:0.7rem;color:#999}
+        .st.act .st-lbl,.st.done .st-lbl{color:#5D4037;font-weight:600}
+        .new-order-btn{display:block;width:100%;margin-top:1.5rem;padding:1rem;background:#FF8F00;color:#fff;border:none;border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer}
+        .empty{text-align:center;padding:3rem;color:#8D6E63}
+        .hidden{display:none}
+        .overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;z-index:200}
+    </style>
+</head>
+<body>
+    <div class="hdr">
+        <img src="/static/logo.png" alt="Rira Cafe" class="logo">
+        <h1>کافه ریرا</h1>
+        <div class="tagline">تازه دمیده، تازه ساخته شده</div>
+        <div class="badge">سفارش آنلاین</div>
+    </div>
+    <div class="wrap">
+        <div id="step1">
+            <div class="steps-bar">
+                <div class="step-item active"><div class="step-num">1</div><div class="step-lbl">منو</div></div>
+                <div class="step-item"><div class="step-num">2</div><div class="step-lbl">بررسی</div></div>
+                <div class="step-item"><div class="step-num">3</div><div class="step-lbl">پرداخت</div></div>
+                <div class="step-item"><div class="step-num">4</div><div class="step-lbl">پیگیری</div></div>
+            </div>
+            <div class="search"><input type="text" id="searchInput" placeholder="جستجو در منو..." oninput="doFilterMenu()"></div>
+            <div id="menuBox"></div>
+            <div class="empty hidden" id="emptyMsg">آیتمی یافت نشد</div>
+        </div>
+
+        <div id="step2" class="hidden">
+            <div class="steps-bar">
+                <div class="step-item done"><div class="step-num">✓</div><div class="step-lbl">منو</div></div>
+                <div class="step-item active"><div class="step-num">2</div><div class="step-lbl">بررسی</div></div>
+                <div class="step-item"><div class="step-num">3</div><div class="step-lbl">پرداخت</div></div>
+                <div class="step-item"><div class="step-num">4</div><div class="step-lbl">پیگیری</div></div>
+            </div>
+            <div class="card"><h3>سفارش شما</h3><div id="reviewItems"></div><div class="review-total"><span>جمع کل</span><span id="reviewTotal">۰</span></div></div>
+            <div class="card">
+                <h3>اطلاعات مشتری</h3>
+                <div class="form-group"><label>نام</label><input type="text" id="custName" placeholder="نام شما"></div>
+                <div class="form-group"><label>شماره تلفن *</label><input type="tel" id="custPhone" placeholder="مثلاً 09121234567" required></div>
+                <div class="form-group"><label>توضیحات</label><textarea id="custNotes" rows="2" placeholder="درخواست خاص..."></textarea></div>
+            </div>
+            <div class="btn-row"><button class="btn-back" onclick="goStep(1)">بازگشت</button><button class="btn-next" onclick="goStep(3)">ادامه به پرداخت</button></div>
+        </div>
+
+        <div id="step3" class="hidden">
+            <div class="steps-bar">
+                <div class="step-item done"><div class="step-num">✓</div><div class="step-lbl">منو</div></div>
+                <div class="step-item done"><div class="step-num">✓</div><div class="step-lbl">بررسی</div></div>
+                <div class="step-item active"><div class="step-num">3</div><div class="step-lbl">پرداخت</div></div>
+                <div class="step-item"><div class="step-num">4</div><div class="step-lbl">پیگیری</div></div>
+            </div>
+            <div class="card">
+                <h3>انتقال بانکی</h3>
+                <p style="color:#8D6E63;font-size:0.9rem;margin-bottom:1rem;">مبلغ را به کارت زیر واریز کنید و رسید را آپلود کنید.</p>
+                <div class="card-info"><h4>شماره کارت</h4><div class="number">6219-8610-3456-7890</div><p style="font-size:0.8rem;color:#8D6E63;margin-top:0.5rem;">صاحب حساب: کافه ریرا</p></div>
+                <div class="card-info style="margin-top:0.75rem;background:#E8F5E9;"><h4>مبلغ قابل پرداخت</h4><div class="number" id="payAmount" style="color:#43A047;">۰</div></div>
+            </div>
+            <div class="card">
+                <h3>آپلود رسید</h3>
+                <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()"><div class="icon">📷</div><p>برای آپلود رسید کلیک کنید</p><div id="previewImg"></div></div>
+                <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFile(event)">
+            </div>
+            <div class="card"><div class="form-group"><label>۴ رقم آخر کارت</label><input type="text" id="senderCard" maxlength="4" placeholder="مثلاً 7890"></div></div>
+            <div class="btn-row"><button class="btn-back" onclick="goStep(2)">بازگشت</button><button class="btn-confirm" id="submitBtn" onclick="doSubmitPayment()">تایید پرداخت</button></div>
+        </div>
+
+        <div id="step4" class="hidden">
+            <div class="steps-bar">
+                <div class="step-item done"><div class="step-num">✓</div><div class="step-lbl">منو</div></div>
+                <div class="step-item done"><div class="step-num">✓</div><div class="step-lbl">بررسی</div></div>
+                <div class="step-item done"><div class="step-num">✓</div><div class="step-lbl">پرداخت</div></div>
+                <div class="step-item active"><div class="step-num">4</div><div class="step-lbl">پیگیری</div></div>
+            </div>
+            <div class="track-card">
+                <div class="track-hdr"><div class="ico" id="tIco">⏳</div><h2 id="tTitle">در حال بررسی...</h2><p id="tSub">رسید شما در حال بررسی است</p></div>
+                <div id="trackOrderId" class="hidden" style="text-align:center;color:#8D6E63;font-size:.85rem;margin-top:.5rem"></div>
+                <div class="status-steps">
+                    <div class="st" id="s-pending"><div class="st-dot">📝</div><div class="st-lbl">ثبت شده</div></div>
+                    <div class="st" id="s-awaiting_verification"><div class="st-dot">💳</div><div class="st-lbl">بررسی</div></div>
+                    <div class="st" id="s-in_progress"><div class="st-dot">👨‍🍳</div><div class="st-lbl">آماده</div></div>
+                    <div class="st" id="s-ready"><div class="st-dot">✅</div><div class="st-lbl">تحویل</div></div>
+                </div>
+                <div id="trackActions" style="margin-top:1rem;"></div>
+            </div>
+            <button class="new-order-btn" onclick="location.reload()">سفارش جدید</button>
+        </div>
+    </div>
+
+    <div class="cart" id="cartBar"><div><div class="cnt" id="cartCnt">۰ آیتم</div><div class="tot" id="cartTot">۰</div></div><button class="obtn" onclick="goStep(2)">تسویه حساب</button></div>
+
+    <script src="/static/app.js"></script>
+    <script>
+        var menu=[],cart={},curOrderId=null,pollInt=null,paymentImage=null;
+
+        function toFa(n){var d=['0','1','2','3','4','5','6','7','8','9'];return String(n).replace(/\d/g,function(x){return d[parseInt(x)]||x;});}
+
+        function init(){
+            fetch('/api/menu').then(function(r){return r.json();}).then(function(data){
+                menu=data; renderMenu();
+            }).catch(function(e){
+                document.getElementById('menuBox').innerHTML='<div class="empty">Error loading menu</div>';
+            });
+        }
+
+        function getSubIcon(sub){
+            var icons={'Coffee & Hot Drinks':'☕','Persian Sharbat':'🍹','Milkshakes':'🥤','Tea & Herbal Tea':'🍵','Mocktails':'🍹','Desserts':'🍰','Soft Drinks':'🥤','Salads':'🥗','Fried Items':'🍟','Appetizers':'🍽️','Sandwiches':'🥪','Pasta':'🍝','Burgers':'🍔','Pizza':'🍕'};
+            return icons[sub]||'•';
+        }
+
+        function renderMenu(){
+            var s=(document.getElementById('searchInput').value||'').toLowerCase();
+            var box=document.getElementById('menuBox');
+            var emp=document.getElementById('emptyMsg');
+            var html='',has=false;
+            var cats={drink:{},food:{}};
+            menu.forEach(function(i){
+                if(s&&i.name.toLowerCase().indexOf(s)<0&&(!i.name_fa||i.name_fa.indexOf(s)<0))return;
+                if(!cats[i.category][i.subcategory])cats[i.category][i.subcategory]=[];
+                cats[i.category][i.subcategory].push(i);
+            });
+            Object.keys(cats.drink).forEach(function(sub){
+                html+='<div class="cat"><span>☕</span> نوشیدنی‌ها</div><div class="sub">'+getSubIcon(sub)+' '+sub+'</div>';
+                cats.drink[sub].forEach(function(i){html+=renderItem(i);has=true;});
+            });
+            Object.keys(cats.food).forEach(function(sub){
+                html+='<div class="cat"><span>🍔</span> غذا</div><div class="sub">'+getSubIcon(sub)+' '+sub+'</div>';
+                cats.food[sub].forEach(function(i){html+=renderItem(i);has=true;});
+            });
+            box.innerHTML=html;
+            emp.classList.toggle('hidden',has);
+        }
+
+        function renderItem(i){
+            var q=cart[i.id]||0;
+            var qc=q>0?'<div class="qc"><button class="qb" onclick="event.stopPropagation();chgQty('+i.id+',-1)">-</button><span class="qv">'+q+'</span><button class="qb" onclick="event.stopPropagation();chgQty('+i.id+',1)">+</button></div>':'<button class="qb" onclick="chgQty('+i.id+',1)" style="background:#FF8F00;color:#fff">+</button>';
+            var img=i.image?'<img src="/static/menu-images/'+i.image+'" class="img-thumb" onerror="this.style.display=\'none\'">':'';
+            var nm=i.name_fa?i.name+' | '+i.name_fa:i.name;
+            return '<div class="item'+(q>0?' sel':'')+'">'+img+'<div class="inf"><div class="nm">'+nm+'</div><div class="pr">'+toFa(i.price)+' T</div></div>'+qc+'</div>';
+        }
+
+        function doFilterMenu(){renderMenu();}
+
+        function chgQty(id,d){
+            var c=cart[id]||0,n=c+d;
+            if(n<=0)delete cart[id];else cart[id]=Math.min(n,9);
+            renderMenu();updateCart();
+        }
+
+        function updateCart(){
+            var items=Object.keys(cart),total=0,cnt=0;
+            items.forEach(function(id){var i=menu.find(function(m){return m.id==id});if(i){total+=i.price*cart[id];cnt+=cart[id];}});
+            var bar=document.getElementById('cartBar');
+            if(cnt>0){bar.classList.add('vis');document.getElementById('cartCnt').textContent=cnt+' items';document.getElementById('cartTot').textContent=toFa(total)+' T';}
+            else bar.classList.remove('vis');
+        }
+
+        function goStep(step){
+            if(step===2){if(!Object.keys(cart).length){alert('Please add items first');return;}renderReview();}
+            if(step===3){var ph=document.getElementById('custPhone');var pv=ph?ph.value.trim():'';if(!pv){alert('Please enter phone number');return;}
+                if(!/^(\+98|0098|98|0)?9\d{9}$/.test(pv)){alert('شماره موبایل معتبر وارد کنید (مثال: 09121234567)');return;}}
+            for(var i=1;i<=4;i++)document.getElementById('step'+i).classList.toggle('hidden',i!==step);
+            window.scrollTo(0,0);
+        }
+
+        function renderReview(){
+            var html='',total=0;
+            Object.keys(cart).forEach(function(id){
+                var i=menu.find(function(m){return m.id==id});if(!i)return;
+                var sub=i.price*cart[id];total+=sub;
+                html+='<div class="review-item"><span>'+cart[id]+'x '+i.name+'</span><span>'+toFa(sub)+' T</span></div>';
+            });
+            document.getElementById('reviewItems').innerHTML=html;
+            document.getElementById('reviewTotal').textContent=toFa(total)+' T';
+        }
+
+        function handleFile(e){
+            var file=e.target.files[0];if(!file)return;
+            var url=URL.createObjectURL(file),raw=null;
+            function show(data){
+                paymentImage=data;
+                document.getElementById('previewImg').innerHTML='<img src="'+data+'">';
+                document.getElementById('uploadArea').querySelector('p').textContent='Receipt uploaded';
+            }
+            var r=new FileReader();
+            r.onload=function(ev){
+                raw=ev.target.result;
+                var img=new Image();
+                img.onload=function(){
+                    URL.revokeObjectURL(url);
+                    var s=Math.min(1,1280/Math.max(img.width,img.height));
+                    var c=document.createElement('canvas');
+                    c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+                    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+                    var out=c.toDataURL('image/jpeg',0.7);
+                    show(out.length<raw.length?out:raw);
+                };
+                img.onerror=function(){URL.revokeObjectURL(url);show(raw);};
+                img.src=url;
+            };
+            r.readAsDataURL(file);
+        }
+
+        function doSubmitPayment(){
+            var senderCard=document.getElementById('senderCard').value.trim();
+            if(!senderCard||senderCard.length<4){alert('Enter last 4 digits of your card');return;}
+            if(!paymentImage){alert('Please upload receipt');return;}
+            var items=Object.keys(cart).map(function(id){return{menu_item_id:parseInt(id),quantity:cart[id]}});
+            var name=document.getElementById('custName').value.trim()||'Online';
+            var phone=document.getElementById('custPhone').value.trim();
+            var notes=document.getElementById('custNotes').value.trim();
+            var orderNote='Online - '+name+' ('+phone+')';
+            if(notes)orderNote+=' | '+notes;
+            var sb=document.getElementById('submitBtn');
+            var busy=function(on){if(sb){sb.disabled=on;sb.textContent=on?'⏳ در حال ارسال… Sending…':'تایید پرداخت';}};
+            busy(true);
+
+            API.post('/api/orders',{table_number:'online',notes:orderNote,items:items,customer_phone:phone}).then(function(res){
+                if(res.error||res.detail){busy(false);alert(res.detail||res.error||'Error');return;}
+                curOrderId=res.id;
+                API.post('/api/orders/'+res.id+'/submit-payment',{card_number:senderCard,payment_proof:paymentImage}).then(function(r){
+                    if(r.ok||r.message){showSuccess(res.id);}
+                    else{busy(false);alert('Error submitting payment');}
+                }).catch(function(e){busy(false);alert('Payment error: '+e);});
+            }).catch(function(e){busy(false);alert('Order error: '+e);});
+        }
+
+        function showSuccess(orderId){
+            curOrderId=orderId;
+            var ov=document.createElement('div');
+            ov.className='overlay';
+            ov.innerHTML='<div style="background:#fff;border-radius:16px;padding:2rem;text-align:center;width:90%;max-width:320px;"><div style="font-size:4rem;margin-bottom:1rem">✅</div><h2 style="color:#43A047;margin-bottom:0.5rem">ثبت سفارش — Order Placed!</h2><p style="color:#8D6E63;margin-bottom:0.5rem">سفارش #'+orderId+' — Order #'+orderId+'</p><p style="color:#8D6E63;margin-bottom:1.5rem">رسید شما در حال بررسی است<br>Receipt under review</p><button id="trackBtn" class="btn btn-primary" style="width:100%">پیگیری سفارش — Track Order</button></div>';
+            document.body.appendChild(ov);
+            var go=function(){ov.remove();goStep(4);startTracking();};
+            document.getElementById('trackBtn').onclick=go;
+            setTimeout(go,1500); // auto-lead customer into the tracking page
+        }
+
+        function startTracking(){var el=document.getElementById('trackOrderId');if(el){el.textContent='سفارش #'+curOrderId+' — Order #'+curOrderId;el.classList.remove('hidden');}loadTrack();if(pollInt)clearInterval(pollInt);pollInt=setInterval(loadTrack,5000);}
+
+        function retryPayment(){
+            if(!curOrderId)return;
+            var senderCard=document.getElementById('senderCard').value.trim();
+            if(!senderCard||senderCard.length<4){alert('Enter last 4 digits of your card');return;}
+            if(!paymentImage){alert('Please upload receipt');return;}
+            API.post('/api/orders/'+curOrderId+'/submit-payment',{card_number:senderCard,payment_proof:paymentImage}).then(function(r){
+                if(r.ok||r.message){startTracking();}
+                else{alert(r.detail||r.error||'Error resubmitting payment');}
+            }).catch(function(e){alert('Payment error: '+e);});
+        }
+
+        function loadTrack(){
+            if(!curOrderId)return;
+            API.get('/api/orders/'+curOrderId+'/track').then(function(o){
+                if(!o||o.error||o.detail)return;
+                updateTrack(o);
+                if(o.status==='ready'||o.status==='paid'||o.status==='payment_rejected'){if(pollInt)clearInterval(pollInt);}
+            });
+        }
+
+        function updateTrack(o){
+            var steps=['pending','awaiting_verification','in_progress','ready'];
+            var map={pending:0,awaiting_verification:1,payment_rejected:1,confirmed:2,in_progress:2,ready:3,paid:3};
+            var idx=map[o.status]||0;
+            var acts=document.getElementById('trackActions');if(acts&&o.status!=='payment_rejected')acts.innerHTML='';
+            steps.forEach(function(s,i){var el=document.getElementById('s-'+s);if(!el)return;el.classList.remove('act','done');if(i<idx)el.classList.add('done');else if(i===idx)el.classList.add('act');});
+            var ico=document.getElementById('tIco'),title=document.getElementById('tTitle'),sub=document.getElementById('tSub');
+            if(o.status==='pending'){ico.textContent='📝';title.textContent='ثبت سفارش — Order Placed!';sub.textContent='در انتظار تایید پرداخت — Waiting for verification...';}
+            else if(o.status==='awaiting_verification'){ico.textContent='🔍';title.textContent='در حال بررسی — Verifying...';sub.textContent='رسید شما در حال بررسی است — Receipt under review';}
+            else if(o.status==='payment_rejected'){ico.textContent='❌';title.textContent='پرداخت تایید نشد — Payment Not Verified';sub.textContent='لطفاً دوباره تلاش کنید — please try again';if(acts)acts.innerHTML='<button class="btn btn-primary" style="width:100%" onclick="retryPayment()">🔁 تلاش دوباره — Try Again</button>';}
+            else if(o.status==='confirmed'){ico.textContent='✅';title.textContent='پرداخت تایید شد — Payment Confirmed!';sub.textContent='در انتظار شروع آشپزخانه — Waiting for kitchen to start...';}
+            else if(o.status==='in_progress'){ico.textContent='👨‍🍳';title.textContent='در حال آماده‌سازی — Preparing...';sub.textContent='آشپزخانه مشغول کار است — Kitchen working on it!';}
+            else if(o.status==='ready'){ico.textContent='🎉';title.textContent='سفارش آماده است — Order Ready!';sub.textContent='آماده تحویل شما — Ready for pickup!';playSound('order_ready');}
+            else if(o.status==='paid'){ico.textContent='🌹';title.textContent='سفارش تحویل شد — Order Complete!';sub.textContent='از انتخاب شما سپاسگزاریم — Thank you!';}
+        }
+
+        init();
+    </script>
+</body>
+</html>
