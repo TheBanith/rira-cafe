@@ -1,8 +1,9 @@
 import json
+import os
 import psycopg2
 from datetime import datetime, timedelta, time
 
-conn = psycopg2.connect('postgresql://cafeadmin:cafe2024secure@localhost:5432/cafe_order_router')
+conn = psycopg2.connect(os.environ.get('DATABASE_URL', 'postgresql://localhost/cafe_order_router'))
 cur = conn.cursor()
 
 yesterday = datetime.utcnow().date() - timedelta(days=1)

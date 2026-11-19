@@ -5,7 +5,7 @@ from datetime import datetime
 
 DATABASE_URL = os.environ.get(
     "DATABASE_URL",
-    "postgresql://cafeadmin:cafe2024secure@localhost:5432/cafe_order_router"
+    "postgresql://localhost/cafe_order_router"
 )
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine)
